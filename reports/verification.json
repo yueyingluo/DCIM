@@ -1,0 +1,141 @@
+{
+  "project-a.dxf": {
+    "method": "DXF ENTITIES group tags vs ezdxf modelspace",
+    "layers": 24,
+    "comparisons": {
+      "TEXT": {
+        "source": 10202,
+        "normalized": 10202,
+        "onlySource": [],
+        "onlyNormalized": {},
+        "differentText": 0
+      },
+      "LINE": {
+        "source": 14747,
+        "normalized": 14747,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "CIRCLE": {
+        "source": 1725,
+        "normalized": 1725,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "ARC": {
+        "source": 406,
+        "normalized": 406,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "LWPOLYLINE": {
+        "source": 8691,
+        "normalized": 8691,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "INSERT": {
+        "source": 82,
+        "normalized": 82,
+        "onlySource": [],
+        "onlyNormalized": {}
+      }
+    }
+  },
+  "project-b.dwg": {
+    "method": "LibreDWG vs acadrust + ezdxf",
+    "layers": 117,
+    "comparisons": {
+      "TEXT": {
+        "source": 9852,
+        "normalized": 9852,
+        "onlySource": [],
+        "onlyNormalized": {},
+        "differentText": 0
+      },
+      "LINE": {
+        "source": 29128,
+        "normalized": 29128,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "CIRCLE": {
+        "source": 3395,
+        "normalized": 3395,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "ARC": {
+        "source": 1536,
+        "normalized": 1536,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "LWPOLYLINE": {
+        "source": 5338,
+        "normalized": 5338,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "INSERT": {
+        "source": 606,
+        "normalized": 606,
+        "onlySource": [],
+        "onlyNormalized": {}
+      }
+    }
+  },
+  "project-c.dwg": {
+    "method": "LibreDWG vs acadrust + ezdxf",
+    "layers": 149,
+    "comparisons": {
+      "TEXT": {
+        "source": 18791,
+        "normalized": 18791,
+        "onlySource": [],
+        "onlyNormalized": {},
+        "differentText": 0
+      },
+      "LINE": {
+        "source": 37804,
+        "normalized": 37813,
+        "onlySource": [],
+        "onlyNormalized": {
+          "1B7D9": "Defpoints",
+          "1B7DA": "Defpoints",
+          "1B7DB": "Defpoints",
+          "1B7DC": "Defpoints",
+          "1B7DD": "Defpoints",
+          "1B7DE": "Defpoints",
+          "1B7DF": "Defpoints",
+          "1B7E0": "Defpoints",
+          "1B7E1": "Defpoints"
+        }
+      },
+      "CIRCLE": {
+        "source": 1242,
+        "normalized": 1242,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "ARC": {
+        "source": 9872,
+        "normalized": 9872,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "LWPOLYLINE": {
+        "source": 10819,
+        "normalized": 10819,
+        "onlySource": [],
+        "onlyNormalized": {}
+      },
+      "INSERT": {
+        "source": 1167,
+        "normalized": 1167,
+        "onlySource": [],
+        "onlyNormalized": {}
+      }
+    }
+  }
+}
