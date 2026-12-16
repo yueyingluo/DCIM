@@ -2,7 +2,17 @@
 
 本地单用户原型，支持 DWG / DXF 导入、模型空间拆分、分类、目录对账、缩放、补图、改框和人工放行。原始图纸在 samples 中。从 GitHub 克隆后，请运行启动脚本生成 data 和 frontend/dist。单独提供的演示压缩包已包含这两个目录。
 
-## 启动
+## 免安装离线体验
+
+**[下载 DrawingDesk.html（约 15 MB）](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)** · [在仓库中查看文件](demo/DrawingDesk.html)
+
+1. 下载并保留 `.html` 后缀。如果浏览器显示源代码，请在仓库文件页点击 **Download raw file**。
+2. 用新版 Chrome 打开本地文件即可离线使用，无需安装 Python、Node.js 或启动服务器。
+3. 点击顶部文件名，切换 A、B、C 三套样例，共 114 张候选子图。可在单张预览和整套概览之间切换，搜索筛选、调整图框、编辑信息、确认放行并导出结果。
+
+修改保存在当前浏览器本地，不会同步到 GitHub 或 FastAPI。更换浏览器或移动文件前请先导出 JSON。导入新 DWG / DXF 请使用下方完整版。
+
+## 启动完整版
 
 推荐 Python 3.12、Node.js 22.12+ 或 24、npm。macOS 或 Linux 解压后进入本目录执行以下命令。
 
