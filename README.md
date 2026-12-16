@@ -1,1 +1,53 @@
-# DCIM
+# 图屿 · DCIM 图纸工作台
+
+本地单用户原型，支持 DWG / DXF 导入、模型空间拆分、分类、目录对账、缩放、补图、改框和人工放行。原始图纸在 samples 中。从 GitHub 克隆后，请运行启动脚本生成 data 和 frontend/dist。单独提供的演示压缩包已包含这两个目录。
+
+## 启动
+
+推荐 Python 3.12、Node.js 22.12+ 或 24、npm。macOS 或 Linux 解压后进入本目录执行以下命令。
+
+```sh
+bash start.sh
+```
+
+首次启动需要联网下载依赖。打开 http://127.0.0.1:8000 即可。仅 FastAPI 监听 8000，Vite 构建的资源由它托管。预生成包只查看三份样本时可跳过 Node 安装和构建，直接用 Python 安装 requirements.txt 并执行最后一行。导入新 DWG 需要 npm ci 安装的转换包。
+
+分步执行也适用于 Windows。请在已激活的 Python 虚拟环境中运行。
+
+```sh
+python -m pip install -r requirements.txt
+cd frontend
+npm ci
+npm run build
+cd ..
+python -m backend.store
+python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+## 五分钟验收
+
+1. 默认打开 C 的第 08 张。拖拽、滚轮缩放，查看图签、母线和出线。单张预览的下载按钮导出长边约 4400 像素的 PNG。
+2. 左侧选择配电系统图，应得到 51 张。清空筛选，查看报告并展开 44 条未匹配目录项。检查第 94 张的页码来源。
+3. 点击页顶文件名切到 A，查看 19 张同名图如何使用柜号、页码区分。切到 B 的第 09 张，检查横跨三个矩形的整张直流架构图。
+4. 调整范围时拖动角点或重新框选，手型按钮切换平移。保存范围后复核，点击确认放行，再刷新。整套概览允许手动补图，新增后用铅笔补全信息。误拆可排除并恢复。
+5. 导出完整 JSON、筛选结果或已放行的配电系统图。只有最后一项适合作为后续拓扑模块的入口。批注、图名与分类的初次识别结果可在原始 meta.json 中追溯。
+6. 上传同一份文件会按内容指纹复用已有数据。DCIM_DATA 可指定新的空目录，用于独立重跑。不要删除现有目录中的人工修正。
+
+## 架构与接口
+
+- backend/geometry.py 负责读取和图块展开。原始文件以字节 SHA-256 的前 20 个十六进制字符标识。DWG 通过 acadrust / dwgdxf 转临时 DXF，解析后清理。仅导入受信任文件，未提供多用户鉴权或解析进程资源隔离。
+- backend/sheets.py 将几何候选与图签、序号及目录列对账。候选边界采用 [左, 上, 右, 下]，横坐标为 CAD X，纵坐标为负 CAD Y，单位沿用源图。序号与图号分别存储。超出当前模板的文件可整图回退后补图。
+- backend/store.py 把原始结果、手工版本、图元及句柄索引分开。backend/main.py 使用原子替换和修订号校验，适用于单进程。人工版本保留原始风险提示供审计，手改后不会自动重新对账整套目录。
+- GET /api/projects 返回图纸清单。POST /api/projects 使用 multipart 的 file 字段导入，限 128 MB。GET /api/projects/{key}/items 和 /handles 获取图元及句柄索引。PUT /api/projects/{key} 接收 revision 和 sheets。Swagger 位于 /docs。
+- 图元数组为 [根句柄, 线宽或字高, 扁平坐标, 可选文字, 旋转弧度, 字宽因子]，负线宽表示实填。根句柄指向原始模型对象，块内多条几何共享根句柄。后续回路级分析还需保留子块路径、端子、线型及完整属性，不能直接用预览线段判定连通性。
+- frontend/src 分离传输类型、绘制、画布交互和工作台。离线 HTML 使用同一份界面和压缩图元，依赖浏览器 DecompressionStream，建议近期 Chrome。离线修改存于浏览器本地，换文件位置或浏览器前请导出 JSON。
+
+## 验证与复现
+
+```sh
+python -m tools.verify
+python -m unittest discover -s tests
+python -m tools.offline DrawingDesk.html
+```
+
+可选工具 tools.verify 单独调用 GPL-3.0 的 LibreDWG Web，不打入 React 产物。对照结果见 reports/verification.json 和 reports/validation.md。生产路线为本地几何与文字规则，无大模型调用或按张 API 费用。转换器、字体和浏览器版本可能影响显示。由于依赖图签格式，陌生图纸应先人工验收。
