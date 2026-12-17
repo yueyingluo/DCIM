@@ -100,4 +100,7 @@ def update(key: str, review: Review):
         return project(key)
 
 
+from .topo_api import router as topology_router
+app.include_router(topology_router)
+
 app.mount("/", StaticFiles(directory=ROOT / "frontend/dist", html=True), name="app")

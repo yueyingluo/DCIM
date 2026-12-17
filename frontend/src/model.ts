@@ -42,7 +42,12 @@ export const categories = [
   "其他",
 ];
 export const offline = (window as any).__offline as
-  { projects: Project[]; data: Record<string, string> } | undefined;
+  | {
+      projects: Project[];
+      topology: Record<string, string>;
+      data: Record<string, string>;
+    }
+  | undefined;
 export async function request(url: string, opts?: RequestInit) {
   const r = await fetch("/api/projects" + url, opts);
   const d = await r.json();
@@ -61,9 +66,10 @@ export async function projects(): Promise<Project[]> {
 }
 export async function geometry(p: Project): Promise<Entity[]> {
   if (!offline) return request("/" + p.key + "/items");
-  const bytes = Uint8Array.from(atob(offline.data[p.key]), (x) =>
-    x.charCodeAt(0),
-  );
+  return unpack(offline.data[p.key]);
+}
+export async function unpack(value: string) {
+  const bytes = Uint8Array.from(atob(value), (x) => x.charCodeAt(0));
   return new Response(
     new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")),
   ).json();

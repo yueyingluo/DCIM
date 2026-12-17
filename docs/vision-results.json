@@ -1,0 +1,342 @@
+{
+  "source": "project-c.dwg",
+  "temperature": 0,
+  "max_tokens": 450,
+  "regions": [
+    [
+      16,
+      50500,
+      1100,
+      69200,
+      8600
+    ],
+    [
+      98,
+      19900,
+      4120,
+      37300,
+      11230
+    ],
+    [
+      22,
+      62800,
+      50800,
+      94000,
+      54500
+    ],
+    [
+      16,
+      20400,
+      22900,
+      53400,
+      26300
+    ],
+    [
+      93,
+      38100,
+      42600,
+      48900,
+      50850
+    ],
+    [
+      22,
+      62800,
+      33200,
+      94000,
+      36900
+    ],
+    [
+      98,
+      19900,
+      11200,
+      37300,
+      17500
+    ],
+    [
+      23,
+      5300,
+      50800,
+      36500,
+      54500
+    ]
+  ],
+  "reference": [
+    [
+      "10001",
+      "00101",
+      "01001",
+      "10100",
+      "10010",
+      "01010"
+    ],
+    [
+      "01AN-12A-1=RPPA-01A",
+      "01AN-12A-2=RPPA-02A",
+      "01AN-12A-3=RPPA-03A",
+      "01AN-12A-4=RPPA-04A",
+      "01AN-13A-1=RPPA-05A",
+      "01AN-13A-2=RPPA-06A",
+      "01AN-13A-3=RPPA-07A",
+      "01AN-12A-4=RPPA-08A"
+    ],
+    [
+      "01AN-12A-1=RPPA-01A",
+      "01AN-12A-2=RPPA-02A",
+      "01AN-12A-3=RPPA-03A",
+      "01AN-12A-4=RPPA-04A",
+      "01AN-12A-5=备用",
+      "01AN-13A-1=RPPA-05A",
+      "01AN-13A-2=RPPA-06A",
+      "01AN-13A-3=RPPA-07A",
+      "01AN-13A-4=RPPA-08A",
+      "01AN-13A-5=备用"
+    ],
+    [
+      "1TR-06A",
+      "1TR-05A",
+      "1TR-04A",
+      "1TR-03A",
+      "1TR-02A",
+      "1TR-01A"
+    ],
+    [
+      "M1-F2-IT01=RPPA-01A",
+      "M1-F2-IT01=RPPA-01B",
+      "M1-F2-IT01=RPPA-02A",
+      "M1-F2-IT01=RPPA-02B",
+      "M1-F2-IT01=RPPA-03A",
+      "M1-F2-IT01=RPPA-03B",
+      "M1-F2-IT01=RPPA-04A",
+      "M1-F2-IT01=RPPA-04B",
+      "M1-F2-IT01=RPPA-05A",
+      "M1-F2-IT01=RPPA-09A",
+      "M1-F2-IT01=RPPA-09B",
+      "M1-F2-IT01=RPPA-10A",
+      "M1-F2-IT01=RPPA-10B",
+      "M1-F2-IT02=RPPA-01A",
+      "M1-F2-IT02=RPPA-01B",
+      "M1-F2-IT02=RPPA-02A",
+      "M1-F2-IT02=RPPA-02B",
+      "M1-F2-IT02=RPPA-03A"
+    ],
+    [
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630"
+    ]
+  ],
+  "local": [
+    [
+      "10001",
+      "00101",
+      "01001",
+      "10100",
+      "10010",
+      "01010"
+    ],
+    [
+      "01AN-12A-1=RPPA-01A",
+      "01AN-12A-2=RPPA-02A",
+      "01AN-12A-3=RPPA-03A",
+      "01AN-12A-4=RPPA-04A",
+      "01AN-13A-1=RPPA-05A",
+      "01AN-13A-2=RPPA-06A",
+      "01AN-13A-3=RPPA-07A",
+      "01AN-12A-4=RPPA-08A"
+    ],
+    [
+      "01AN-12A-1=RPPA-01A",
+      "01AN-12A-2=RPPA-02A",
+      "01AN-12A-3=RPPA-03A",
+      "01AN-12A-4=RPPA-04A",
+      "01AN-12A-5=备用",
+      "01AN-13A-1=RPPA-05A",
+      "01AN-13A-2=RPPA-06A",
+      "01AN-13A-3=RPPA-07A",
+      "01AN-13A-4=RPPA-08A",
+      "01AN-13A-5=备用"
+    ],
+    [
+      "1TR-06A",
+      "1TR-05A",
+      "1TR-04A",
+      "1TR-03A",
+      "1TR-02A",
+      "1TR-01A"
+    ],
+    [
+      "M1-F2-IT01=RPPA-01A",
+      "M1-F2-IT01=RPPA-01B",
+      "M1-F2-IT01=RPPA-02A",
+      "M1-F2-IT01=RPPA-02B",
+      "M1-F2-IT01=RPPA-03A",
+      "M1-F2-IT01=RPPA-03B",
+      "M1-F2-IT01=RPPA-04A",
+      "M1-F2-IT01=RPPA-04B",
+      "M1-F2-IT01=RPPA-05A",
+      "M1-F2-IT01=RPPA-09A",
+      "M1-F2-IT01=RPPA-09B",
+      "M1-F2-IT01=RPPA-10A",
+      "M1-F2-IT01=RPPA-10B",
+      "M1-F2-IT02=RPPA-01A",
+      "M1-F2-IT02=RPPA-01B",
+      "M1-F2-IT02=RPPA-02A",
+      "M1-F2-IT02=RPPA-02B",
+      "M1-F2-IT02=RPPA-03A"
+    ],
+    [
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630",
+      "MCCB630H/3P=630,630,630"
+    ]
+  ],
+  "responses": [
+    {
+      "task": "用1表示合闸0表示分闸，逐行读出全部六个工况的五列状态，每行一个五位字符串，保留重复工况。按原图逐字抄录，不推断不纠错。仅输出JSON字符串数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 689,
+        "completion_tokens": 37,
+        "total_tokens": 726
+      },
+      "pred": "[\"10001\",\"00101\",\"01001\",\"10100\",\"10010\",\"01010\"]",
+      "regions": [
+        0
+      ]
+    },
+    {
+      "task": "逐行读取终点非空的电缆编号与终点，每行一个字符串 编号=终点。按原图逐字抄录，不推断不纠错。仅输出JSON字符串数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 677,
+        "completion_tokens": 137,
+        "total_tokens": 814
+      },
+      "pred": "[\"01AN-12A-1=RPPA-01A\",\"01AN-12A-2=RPPA-02A\",\"01AN-12A-3=RPPA-03A\",\"01AN-12A-4=RPPA-04A\",\"01AN-13A-1=RPPA-05A\",\"01AN-13A-2=RPPA-06A\",\"01AN-13A-3=RPPA-07A\",\"01AN-12A-4=RPPA-08A\"]",
+      "regions": [
+        1
+      ]
+    },
+    {
+      "task": "从左向右逐列读取回路编号与列头柜编号（或备用），每列一个字符串 回路编号=列头柜编号，省略房间。按原图逐字抄录，不推断不纠错。仅输出JSON字符串数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 273,
+        "completion_tokens": 101,
+        "total_tokens": 374
+      },
+      "pred": "[\"01AN-12A-1\",\"01AN-12A-2\",\"01AN-12A-3\",\"01AN-12A-4\",\"01AN-12A-5\",\"01AN-13A-1\",\"01AN-13A-2\",\"01AN-13A-3\",\"01AN-13A-4\",\"01AN-13A-5\"]",
+      "regions": [
+        2
+      ]
+    },
+    {
+      "task": "从左向右读取变压器编号。按原图逐字抄录，不推断不纠错。仅输出JSON字符串数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 363,
+        "completion_tokens": 43,
+        "total_tokens": 406
+      },
+      "pred": "[\"1TR-06A\",\"1TR-05A\",\"1TR-04A\",\"1TR-03A\",\"1TR-02A\",\"1TR-01A\"]",
+      "regions": [
+        3
+      ]
+    },
+    {
+      "task": "按序号读取01至09及17至25的房间与列头柜名称，每项一个字符串 房间=列头柜名称。按原图逐字抄录，不推断不纠错。仅输出JSON字符串数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 1237,
+        "completion_tokens": 379,
+        "total_tokens": 1616
+      },
+      "pred": "[\"房间=M1-F2-IT01列头柜名称=RPPA-01A\",\"房间=M1-F2-IT01列头柜名称=RPPA-01B\",\"房间=M1-F2-IT01列头柜名称=RPPA-02A\",\"房间=M1-F2-IT01列头柜名称=RPPA-02B\",\"房间=M1-F2-IT01列头柜名称=RPPA-03A\",\"房间=M1-F2-IT01列头柜名称=RPPA-03B\",\"房间=M1-F2-IT01列头柜名称=RPPA-04A\",\"房间=M1-F2-IT01列头柜名称=RPPA-04B\",\"房间=M1-F2-IT01列头柜名称=RPPA-05A\",\"房间=M1-F2-IT01列头柜名称=RPPA-09A\",\"房间=M1-F2-IT01列头柜名称=RPPA-09B\",\"房间=M1-F2-IT01列头柜名称=RPPA-10A\",\"房间=M1-F2-IT01列头柜名称=RPPA-10B\",\"房间=M1-F2-IT02列头柜名称=RPPA-01A\",\"房间=M1-F2-IT02列头柜名称=RPPA-01B\",\"房间=M1-F2-IT02列头柜名称=RPPA-02A\",\"房间=M1-F2-IT02列头柜名称=RPPA-02B\",\"房间=M1-F2-IT02列头柜名称=RPPA-03A\"]",
+      "regions": [
+        4
+      ]
+    },
+    {
+      "task": "从左向右逐列读出开关型号含极数及下方三行数字，每列一个字符串 型号=数字,数字,数字。按原图逐字抄录，不推断不纠错。仅输出JSON字符串数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 268,
+        "completion_tokens": 231,
+        "total_tokens": 499
+      },
+      "pred": "[\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\",\"MCCB630H/3P=630,630,630\"]",
+      "regions": [
+        5
+      ]
+    },
+    {
+      "task": "每一列包含两项，第一行回路号和下方的RPPA编号或备用。每列输出一个二元数组[回路号,去向]，忽略机房文字。按原图逐字抄录，不推断不纠错。仅输出JSON数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 275,
+        "completion_tokens": 200,
+        "total_tokens": 475
+      },
+      "pred": "[\n  [\"01AN-12A-1\", \"RPPA-01A\"],\n  [\"01AN-12A-2\", \"RPPA-02A\"],\n  [\"01AN-12A-3\", \"RPPA-03A\"],\n  [\"01AN-12A-4\", \"RPPA-04A\"],\n  [\"01AN-12A-5\", \"备用\"],\n  [\"01AN-13A-1\", \"RPPA-05A\"],\n  [\"01AN-13A-2\", \"RPPA-06A\"],\n  [\"01AN-13A-3\", \"RPPA-07A\"],\n  [\"01AN-13A-4\", \"RPPA-08A\"],\n  [\"01AN-13A-5\", \"备用\"]\n]",
+      "regions": [
+        2
+      ]
+    },
+    {
+      "task": "图一是干线表，图二是系统图。比对所有非备用出线，列出两图编号冲突或漏配的去向及各图原编号，不自动纠正，不遗漏同号重复。按原图逐字抄录，不推断不纠错。仅输出JSON数组。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 905,
+        "completion_tokens": 450,
+        "total_tokens": 1355
+      },
+      "pred": "[\n  {\n    \"图一编号\": \"01AN-12A-1\",\n    \"图一去向\": \"RPPA-01A\",\n    \"图二编号\": \"01AN-12A-1\",\n    \"图二去向\": \"服务器机房M1-F2-IT01 RPPA-01A\"\n  },\n  {\n    \"图一编号\": \"01AN-12A-2\",\n    \"图一去向\": \"RPPA-02A\",\n    \"图二编号\": \"01AN-12A-2\",\n    \"图二去向\": \"服务器机房M1-F2-IT01 RPPA-02A\"\n  },\n  {\n    \"图一编号\": \"01AN-12A-3\",\n    \"图一去向\": \"RPPA-03A\",\n    \"图二编号\": \"01AN-12A-3\",\n    \"图二去向\": \"服务器机房M1-F2-IT01 RPPA-03A\"\n  },\n  {\n    \"图一编号\": \"01AN-12A-4\",\n    \"图一去向\": \"RPPA-04A\",\n    \"图二编号\": \"01AN-12A-4\",\n    \"图二去向\": \"服务器机房M1-F2-IT01 RPPA-04A\"\n  },\n  {\n    \"图一编号\": \"01AN-13A-1\",\n    \"图一去向\": \"RPPA-05A\",\n    \"图二编号\": \"01AN-13A-1\",\n    \"图二去向\": \"服务器机房M1-F2-IT01 RPPA-05A\"\n  },\n  {\n    \"图一编号\": \"01AN-13A-2\",\n    \"图一去向\": \"RPPA-06A\",\n    \"图二编号\": \"01",
+      "regions": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "比较图1电缆清单与图2回路横表，只返回异常。忽略房间文字与备用。输出对象字段 duplicate(清单内重复的回路号数组),missing(清单缺失的横表回路号数组),affected(受此影响的全部RPPA编号数组，含重复号对应的所有终点)。按原图逐字抄录，不推断不纠错。仅输出JSON对象。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 930,
+        "completion_tokens": 125,
+        "total_tokens": 1055
+      },
+      "pred": "{\n  \"duplicate\": [],\n  \"missing\": [\n    \"01AN-12A-5\",\n    \"01AN-13A-5\"\n  ],\n  \"affected\": [\n    \"RPPA-01A\",\n    \"RPPA-02A\",\n    \"RPPA-03A\",\n    \"RPPA-04A\",\n    \"RPPA-05A\",\n    \"RPPA-06A\",\n    \"RPPA-07A\",\n    \"RPPA-08A\"\n  ]\n}",
+      "regions": [
+        1,
+        2
+      ]
+    },
+    {
+      "task": "比较图1电缆清单与图2回路横表，只返回异常。忽略房间文字与备用。输出对象字段 duplicate(清单内重复的回路号数组),missing(清单缺失的横表回路号数组),affected(受此影响的全部RPPA编号数组，含重复号对应的所有终点)。按原图逐字抄录，不推断不纠错。仅输出JSON对象。",
+      "model": "Qwen/Qwen3-VL-32B-Instruct",
+      "usage": {
+        "prompt_tokens": 852,
+        "completion_tokens": 221,
+        "total_tokens": 1073
+      },
+      "pred": "{\n  \"duplicate\": [],\n  \"missing\": [\n    \"01AN-13B-5\",\n    \"01AN-13B-4\",\n    \"01AN-13B-3\",\n    \"01AN-13B-2\",\n    \"01AN-13B-1\",\n    \"01AN-12B-5\",\n    \"01AN-12B-4\",\n    \"01AN-12B-3\",\n    \"01AN-12B-2\",\n    \"01AN-12B-1\"\n  ],\n  \"affected\": [\n    \"RPPA-08B\",\n    \"RPPA-07B\",\n    \"RPPA-06B\",\n    \"RPPA-05B\",\n    \"RPPA-04B\",\n    \"RPPA-03B\",\n    \"RPPA-02B\",\n    \"RPPA-01B\"\n  ]\n}",
+      "regions": [
+        6,
+        7
+      ]
+    }
+  ]
+}

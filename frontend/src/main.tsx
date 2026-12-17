@@ -47,10 +47,12 @@ import {
 import { Drawing } from "./render";
 import { Viewer, MapView } from "./Viewer";
 import "./style.css";
+import { Topology } from "./Topology";
 const statuses = ["全部状态", "待复核", "自检通过", "已放行", "已排除"];
 const kind = (s: Sheet) =>
   s.excluded ? "off" : s.approved ? "ok" : s.issues.length ? "warn" : "pass";
 function App() {
+  const [topo, setTopo] = useState(false);
   const [list, setList] = useState<Project[]>([]),
     [key, setKey] = useState(""),
     [id, setId] = useState("");
@@ -153,6 +155,7 @@ function App() {
         return;
       }
       if (
+        topo ||
         popup ||
         mode === "crop" ||
         mode === "add" ||
@@ -169,7 +172,7 @@ function App() {
     }
     window.addEventListener("keydown", keys);
     return () => window.removeEventListener("keydown", keys);
-  }, [visible, idx, popup, mode]);
+  }, [visible, idx, popup, mode, topo]);
   async function upload(file: File) {
     const form = new FormData();
     form.append("file", file);
@@ -341,7 +344,21 @@ function App() {
           图屿 <small>DCIM</small>
         </div>
         <div className="crumb">
-          <span>图纸整理</span>
+          <nav className="modules">
+            <button aria-pressed={!topo} onClick={() => setTopo(false)}>
+              图纸整理
+            </button>
+            <button
+              disabled={editing}
+              aria-pressed={topo}
+              onClick={() => {
+                setWide(false);
+                setTopo(true);
+              }}
+            >
+              拓扑解析
+            </button>
+          </nav>
           <ChevronRight />
           <button onClick={() => pop("project")} disabled={editing}>
             <FolderOpen />
@@ -363,378 +380,400 @@ function App() {
             导入图纸
           </button>
         )}
-        <button className="primary" onClick={() => pop("download")}>
-          <Download />
-          导出结果
-        </button>
+        {!topo && (
+          <button className="primary" onClick={() => pop("download")}>
+            <Download />
+            导出结果
+          </button>
+        )}
       </header>
-      <main>
-        <aside className="left">
-          <div className="sidehead">
-            <h3>
-              图纸目录 <small>{all.length}</small>
-            </h3>
-            <button
-              className="bare"
-              title="拆分报告"
-              onClick={() => pop("report")}
-            >
-              <ClipboardCheck />
-            </button>
-          </div>
-          <div className="filters">
-            <label>
-              <Search />
-              <input
-                value={q}
-                placeholder="搜索图名、图号或序号"
-                onChange={(e) => search(e.target.value)}
-              />
-              {q && <X onClick={() => search("")} />}
-            </label>
-            <div className="filterrow">
-              <label>
-                <SlidersHorizontal />
-                <select value={cat} onChange={(e) => category(e.target.value)}>
-                  <option value="">全部类型</option>
-                  {categories.map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-              <label>
-                <select value={status} onChange={(e) => filter(e.target.value)}>
-                  {statuses.map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-                <ChevronDown />
-              </label>
-            </div>
-          </div>
-          <div className="listhead">
-            <span>{visible.length} 张图纸</span>
-            <button
-              onClick={() =>
-                filter(status === "待复核" ? statuses[0] : "待复核")
-              }
-              className={status === "待复核" ? "selected" : ""}
-            >
-              <i className="dot warn" />
-              待复核 {needs}
-            </button>
-          </div>
-          <section className="rows">
-            {visible.map((o) => (
+      {topo ? (
+        <Topology
+          key={p.key}
+          p={p}
+          drawing={data}
+          open={(o) => {
+            reset();
+            choose(o);
+            setMode("sheet");
+            setTopo(false);
+          }}
+        />
+      ) : (
+        <main>
+          <aside className="left">
+            <div className="sidehead">
+              <h3>
+                图纸目录 <small>{all.length}</small>
+              </h3>
               <button
-                key={o.id}
-                ref={o.id === id ? active : null}
-                className={"row " + (o.id === id ? "current" : "")}
-                onClick={() => choose(o)}
-                title={o.title + " · " + state(o)}
+                className="bare"
+                title="拆分报告"
+                onClick={() => pop("report")}
               >
-                <span className="counter">{pad(o.seq)}</span>
-                <div>
-                  <strong>{o.title.split(" · ")[0]}</strong>
-                  <small>
-                    {o.number || o.title.split(" · ")[1] || o.category}
-                  </small>
-                </div>
-                {o.approved && !o.excluded ? (
-                  <CheckCircle2 className="green" />
-                ) : (
-                  <i className={"dot " + kind(o)} />
-                )}
+                <ClipboardCheck />
               </button>
-            ))}
-            {!visible.length && (
+            </div>
+            <div className="filters">
+              <label>
+                <Search />
+                <input
+                  value={q}
+                  placeholder="搜索图名、图号或序号"
+                  onChange={(e) => search(e.target.value)}
+                />
+                {q && <X onClick={() => search("")} />}
+              </label>
+              <div className="filterrow">
+                <label>
+                  <SlidersHorizontal />
+                  <select
+                    value={cat}
+                    onChange={(e) => category(e.target.value)}
+                  >
+                    <option value="">全部类型</option>
+                    {categories.map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+                <label>
+                  <select
+                    value={status}
+                    onChange={(e) => filter(e.target.value)}
+                  >
+                    {statuses.map((k) => (
+                      <option key={k}>{k}</option>
+                    ))}
+                  </select>
+                  <ChevronDown />
+                </label>
+              </div>
+            </div>
+            <div className="listhead">
+              <span>{visible.length} 张图纸</span>
+              <button
+                onClick={() =>
+                  filter(status === "待复核" ? statuses[0] : "待复核")
+                }
+                className={status === "待复核" ? "selected" : ""}
+              >
+                <i className="dot warn" />
+                待复核 {needs}
+              </button>
+            </div>
+            <section className="rows">
+              {visible.map((o) => (
+                <button
+                  key={o.id}
+                  ref={o.id === id ? active : null}
+                  className={"row " + (o.id === id ? "current" : "")}
+                  onClick={() => choose(o)}
+                  title={o.title + " · " + state(o)}
+                >
+                  <span className="counter">{pad(o.seq)}</span>
+                  <div>
+                    <strong>{o.title.split(" · ")[0]}</strong>
+                    <small>
+                      {o.number || o.title.split(" · ")[1] || o.category}
+                    </small>
+                  </div>
+                  {o.approved && !o.excluded ? (
+                    <CheckCircle2 className="green" />
+                  ) : (
+                    <i className={"dot " + kind(o)} />
+                  )}
+                </button>
+              ))}
+              {!visible.length && (
+                <div className="empty">
+                  无匹配图纸
+                  <button className="outline" onClick={reset}>
+                    清空筛选
+                  </button>
+                </div>
+              )}
+            </section>
+            <button className="progress" onClick={() => pop("report")}>
+              <div>
+                <span>人工放行进度</span>
+                <b>
+                  {passed} / {total}
+                </b>
+                <ChevronRight />
+              </div>
+              <div>
+                <i style={{ width: (100 * passed) / (total || 1) + "%" }} />
+              </div>
+            </button>
+          </aside>
+          <section className="workspace">
+            <div className="bar">
+              {editing ? (
+                <h3>
+                  <Scan /> {adding ? "补充图框" : "调整拆分范围"}
+                </h3>
+              ) : (
+                <div className="switch">
+                  {[
+                    ["sheet", "单张预览", FileText],
+                    ["map", "整套概览", Map],
+                  ].map(([m, n, Icon]) => (
+                    <button
+                      key={String(m)}
+                      className={mode === m ? "on" : ""}
+                      onClick={() => setMode(String(m))}
+                    >
+                      <Icon />
+                      {String(n)}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="spacer" />
+              {editing ? (
+                <>
+                  <button className="outline" onClick={() => setMode("sheet")}>
+                    取消
+                  </button>
+                  <button className="primary" onClick={saveBounds}>
+                    保存范围
+                  </button>
+                </>
+              ) : (
+                <>
+                  {map && (
+                    <button
+                      className="bare crop"
+                      onClick={() => {
+                        setCrop(s.bounds);
+                        setMode("add");
+                      }}
+                    >
+                      <Plus />
+                      手动补图
+                    </button>
+                  )}
+                  {mode === "sheet" && (
+                    <button
+                      className="bare crop"
+                      onClick={() => {
+                        setCrop(s.bounds);
+                        setMode("crop");
+                      }}
+                    >
+                      <ScanLine />
+                      调整范围
+                    </button>
+                  )}
+                  <button
+                    title="显示或隐藏侧栏"
+                    className="bare"
+                    onClick={() => setWide(!wide)}
+                  >
+                    <PanelRight />
+                  </button>
+                </>
+              )}
+            </div>
+            {mode === "sheet" && (
+              <div className="heading">
+                <h2>{s.title}</h2>
+                <span className={"badge " + kind(s)}>{state(s)}</span>
+              </div>
+            )}
+            {!visible.length && !map && !editing ? (
               <div className="empty">
-                无匹配图纸
+                没有匹配的图纸
                 <button className="outline" onClick={reset}>
                   清空筛选
                 </button>
               </div>
-            )}
-          </section>
-          <button className="progress" onClick={() => pop("report")}>
-            <div>
-              <span>人工放行进度</span>
-              <b>
-                {passed} / {total}
-              </b>
-              <ChevronRight />
-            </div>
-            <div>
-              <i style={{ width: (100 * passed) / (total || 1) + "%" }} />
-            </div>
-          </button>
-        </aside>
-        <section className="workspace">
-          <div className="bar">
-            {editing ? (
-              <h3>
-                <Scan /> {adding ? "补充图框" : "调整拆分范围"}
-              </h3>
-            ) : (
-              <div className="switch">
-                {[
-                  ["sheet", "单张预览", FileText],
-                  ["map", "整套概览", Map],
-                ].map(([m, n, Icon]) => (
-                  <button
-                    key={String(m)}
-                    className={mode === m ? "on" : ""}
-                    onClick={() => setMode(String(m))}
-                  >
-                    <Icon />
-                    {String(n)}
-                  </button>
-                ))}
+            ) : !data ? (
+              <div className="empty">
+                <LoaderCircle className="spin" />
+                加载图元…
               </div>
-            )}
-            <div className="spacer" />
-            {editing ? (
-              <>
-                <button className="outline" onClick={() => setMode("sheet")}>
-                  取消
-                </button>
-                <button className="primary" onClick={saveBounds}>
-                  保存范围
-                </button>
-              </>
             ) : (
-              <>
-                {map && (
-                  <button
-                    className="bare crop"
-                    onClick={() => {
-                      setCrop(s.bounds);
-                      setMode("add");
-                    }}
-                  >
-                    <Plus />
-                    手动补图
-                  </button>
-                )}
-                {mode === "sheet" && (
-                  <button
-                    className="bare crop"
-                    onClick={() => {
-                      setCrop(s.bounds);
-                      setMode("crop");
-                    }}
-                  >
-                    <ScanLine />
-                    调整范围
-                  </button>
-                )}
-                <button
-                  title="显示或隐藏侧栏"
-                  className="bare"
-                  onClick={() => setWide(!wide)}
-                >
-                  <PanelRight />
-                </button>
-              </>
+              <Viewer
+                key={key + id + mode}
+                s={s}
+                drawing={data}
+                all={all}
+                mode={mode}
+                select={choose}
+                bounds={editing ? crop : s.bounds}
+                onBounds={updateCrop}
+                wide={wide}
+                setWide={setWide}
+              />
             )}
-          </div>
-          {mode === "sheet" && (
-            <div className="heading">
-              <h2>{s.title}</h2>
-              <span className={"badge " + kind(s)}>{state(s)}</span>
-            </div>
-          )}
-          {!visible.length && !map && !editing ? (
-            <div className="empty">
-              没有匹配的图纸
-              <button className="outline" onClick={reset}>
-                清空筛选
+            <footer>
+              <span>
+                {map
+                  ? "原图布局 · " + all.length + " 张"
+                  : editing
+                    ? "模型空间坐标"
+                    : "滚轮缩放 · 拖动平移"}
+              </span>
+              <div className="spacer" />
+              {!editing && mode === "sheet" && (
+                <>
+                  <button
+                    title="上一张"
+                    disabled={idx <= 0}
+                    onClick={() => choose(visible[idx - 1])}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <b>
+                    {idx + 1} <em>/</em> {visible.length}
+                  </b>
+                  <button
+                    title="下一张"
+                    disabled={idx < 0 || idx === visible.length - 1}
+                    onClick={() => choose(visible[idx + 1])}
+                  >
+                    <ChevronRight />
+                  </button>
+                </>
+              )}
+            </footer>
+          </section>
+          <aside className="right">
+            <div className="sidehead">
+              <h3>图纸信息</h3>
+              <button
+                className="bare"
+                disabled={editing}
+                title="编辑信息"
+                onClick={() => {
+                  edit({ ...s });
+                  pop("edit");
+                }}
+              >
+                <Pencil />
               </button>
             </div>
-          ) : !data ? (
-            <div className="empty">
-              <LoaderCircle className="spin" />
-              加载图元…
-            </div>
-          ) : (
-            <Viewer
-              key={key + id + mode}
-              s={s}
-              drawing={data}
-              all={all}
-              mode={mode}
-              select={choose}
-              bounds={editing ? crop : s.bounds}
-              onBounds={updateCrop}
-              wide={wide}
-              setWide={setWide}
-            />
-          )}
-          <footer>
-            <span>
-              {map
-                ? "原图布局 · " + all.length + " 张"
-                : editing
-                  ? "模型空间坐标"
-                  : "滚轮缩放 · 拖动平移"}
-            </span>
-            <div className="spacer" />
-            {!editing && mode === "sheet" && (
-              <>
-                <button
-                  title="上一张"
-                  disabled={idx <= 0}
-                  onClick={() => choose(visible[idx - 1])}
-                >
-                  <ChevronLeft />
-                </button>
-                <b>
-                  {idx + 1} <em>/</em> {visible.length}
-                </b>
-                <button
-                  title="下一张"
-                  disabled={idx < 0 || idx === visible.length - 1}
-                  onClick={() => choose(visible[idx + 1])}
-                >
-                  <ChevronRight />
-                </button>
-              </>
-            )}
-          </footer>
-        </section>
-        <aside className="right">
-          <div className="sidehead">
-            <h3>图纸信息</h3>
-            <button
-              className="bare"
-              disabled={editing}
-              title="编辑信息"
-              onClick={() => {
-                edit({ ...s });
-                pop("edit");
-              }}
-            >
-              <Pencil />
-            </button>
-          </div>
-          <div className="rightscroll">
-            <dl>
-              {[
-                ["图纸序号", pad(s.seq)],
-                ["图号", s.number || "未标注"],
-                ["图纸类型", s.category],
-                ["拆分依据", s.method],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>
-                    {k === "图纸类型" ? (
-                      <span className="badge type">{v}</span>
+            <div className="rightscroll">
+              <dl>
+                {[
+                  ["图纸序号", pad(s.seq)],
+                  ["图号", s.number || "未标注"],
+                  ["图纸类型", s.category],
+                  ["拆分依据", s.method],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>
+                      {k === "图纸类型" ? (
+                        <span className="badge type">{v}</span>
+                      ) : (
+                        v
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <section>
+                <h4>
+                  原图位置
+                  <button
+                    disabled={editing}
+                    onClick={() => setMode("map")}
+                    title="查看整套概览"
+                  >
+                    <ArrowUpRight />
+                  </button>
+                </h4>
+                <MapView
+                  sheets={all}
+                  current={s}
+                  choose={(o) => {
+                    if (!editing) choose(o);
+                  }}
+                />
+              </section>
+              <section>
+                <h4>
+                  拆分自检
+                  <button onClick={() => pop("report")}>
+                    查看报告
+                    <ChevronRight />
+                  </button>
+                </h4>
+                {[
+                  [
+                    risks.some((r) => /边|少|调整|框|区域|等待|重叠/.test(r)),
+                    "图框完整性",
+                  ],
+                  [
+                    risks.some((r) => /同名|图号|页码|图签|目录/.test(r)),
+                    "图名与图号",
+                  ],
+                  [risks.some((r) => /重叠/.test(r)), "相邻图纸重叠"],
+                ].map(([bad, n]) => (
+                  <div className="test" key={String(n)}>
+                    {bad ? (
+                      <AlertTriangle className="amber" />
                     ) : (
-                      v
+                      <CheckCircle2 className="green" />
                     )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <section>
-              <h4>
-                原图位置
-                <button
-                  disabled={editing}
-                  onClick={() => setMode("map")}
-                  title="查看整套概览"
-                >
-                  <ArrowUpRight />
-                </button>
-              </h4>
-              <MapView
-                sheets={all}
-                current={s}
-                choose={(o) => {
-                  if (!editing) choose(o);
-                }}
-              />
-            </section>
-            <section>
-              <h4>
-                拆分自检
-                <button onClick={() => pop("report")}>
-                  查看报告
-                  <ChevronRight />
-                </button>
-              </h4>
-              {[
-                [
-                  risks.some((r) => /边|少|调整|框|区域|等待|重叠/.test(r)),
-                  "图框完整性",
-                ],
-                [
-                  risks.some((r) => /同名|图号|页码|图签|目录/.test(r)),
-                  "图名与图号",
-                ],
-                [risks.some((r) => /重叠/.test(r)), "相邻图纸重叠"],
-              ].map(([bad, n]) => (
-                <div className="test" key={String(n)}>
-                  {bad ? (
-                    <AlertTriangle className="amber" />
-                  ) : (
-                    <CheckCircle2 className="green" />
-                  )}
-                  {n}
-                  <span>{bad ? "需核对" : "通过"}</span>
-                </div>
-              ))}
-              {risks.map((n) => (
-                <p key={n} className="notice">
-                  {n}
-                </p>
-              ))}
-              {!!p.warnings.length && (
-                <button
-                  className="notice reportlink"
-                  onClick={() => pop("report")}
-                >
-                  <Info />
-                  {p.warnings[0]}
-                  <ChevronRight />
-                </button>
-              )}
-            </section>
-          </div>
-          <div className="actions">
-            <button
-              className="primary"
-              disabled={
-                editing ||
-                !visible.length ||
-                s.excluded ||
-                s.issues.includes("待补图签信息")
-              }
-              onClick={() =>
-                commit(
-                  { ...s, approved: !s.approved },
-                  s.approved ? "已撤销放行" : "已确认放行",
-                )
-              }
-            >
-              {s.approved ? <Undo2 /> : <Check />}
-              {s.approved ? "撤销放行" : "确认放行"}
-            </button>
-            <button
-              className="bare"
-              disabled={editing || !visible.length}
-              onClick={() =>
-                commit({ ...s, excluded: !s.excluded, approved: false })
-              }
-            >
-              {s.excluded ? <Undo2 /> : <Ban />}
-              {s.excluded ? "恢复图纸" : "排除此图"}
-            </button>
-          </div>
-        </aside>
-      </main>
+                    {n}
+                    <span>{bad ? "需核对" : "通过"}</span>
+                  </div>
+                ))}
+                {risks.map((n) => (
+                  <p key={n} className="notice">
+                    {n}
+                  </p>
+                ))}
+                {!!p.warnings.length && (
+                  <button
+                    className="notice reportlink"
+                    onClick={() => pop("report")}
+                  >
+                    <Info />
+                    {p.warnings[0]}
+                    <ChevronRight />
+                  </button>
+                )}
+              </section>
+            </div>
+            <div className="actions">
+              <button
+                className="primary"
+                disabled={
+                  editing ||
+                  !visible.length ||
+                  s.excluded ||
+                  s.issues.includes("待补图签信息")
+                }
+                onClick={() =>
+                  commit(
+                    { ...s, approved: !s.approved },
+                    s.approved ? "已撤销放行" : "已确认放行",
+                  )
+                }
+              >
+                {s.approved ? <Undo2 /> : <Check />}
+                {s.approved ? "撤销放行" : "确认放行"}
+              </button>
+              <button
+                className="bare"
+                disabled={editing || !visible.length}
+                onClick={() =>
+                  commit({ ...s, excluded: !s.excluded, approved: false })
+                }
+              >
+                {s.excluded ? <Undo2 /> : <Ban />}
+                {s.excluded ? "恢复图纸" : "排除此图"}
+              </button>
+            </div>
+          </aside>
+        </main>
+      )}
       {popup && (
         <div className="veil" onMouseDown={() => pop("")}>
           <article onMouseDown={(e) => e.stopPropagation()}>

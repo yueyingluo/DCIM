@@ -1,8 +1,9 @@
 """Build a self-contained read/review client from Vite output and preprocessed samples."""
 
-import base64, json, re, sys
+import base64, gzip, json, re, sys
 from pathlib import Path
-from backend.store import DATA, ROOT, load
+from backend.store import DATA, ROOT, load, encode
+from backend.topology import analyze
 
 dist = ROOT / "frontend/dist"
 html = (dist / "index.html").read_text(encoding="utf8")
@@ -16,7 +17,12 @@ samples = sorted(
     ],
     key=lambda a: a["name"],
 )
+
 payload = dict(
+    topology={
+        p["key"]: base64.b64encode(gzip.compress(encode(analyze(p)), mtime=0)).decode()
+        for p in samples
+    },
     projects=samples,
     data={
         s["key"]: base64.b64encode(
