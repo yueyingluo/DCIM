@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   ZoomIn,
   ZoomOut,
@@ -12,7 +12,9 @@ import { type Sheet, type Rect } from "./model";
 import { type Drawing, view, surface, paint } from "./render";
 import { type Evidence, type Device } from "./topologyModel";
 
+import type { Capture } from "./Assistant";
 interface Props {
+  capture?: RefObject<Capture | null>;
   point: Evidence;
   sheet: Sheet;
   drawing?: Drawing;
@@ -24,6 +26,7 @@ interface Props {
   compact?: boolean;
 }
 export function Source({
+  capture,
   point,
   sheet,
   drawing,
@@ -86,6 +89,20 @@ export function Source({
       const box = [...v.world(0, 0), ...v.world(w, h)] as Rect;
       const entries = drawing.select(box);
       paint(c, entries, v, sheet.bounds);
+      // Render CAD only, before any derived markers and inferred edges.
+      if (capture)
+        capture.current = () => {
+          const ratio = Math.min(2, 1600 / Math.max(w, h));
+          const image = document.createElement("canvas");
+          image.width = Math.round(w * ratio);
+          image.height = Math.round(h * ratio);
+          const context = image.getContext("2d")!;
+          context.fillStyle = "white";
+          context.fillRect(0, 0, image.width, image.height);
+          context.scale(ratio, ratio);
+          paint(context, entries, v, sheet.bounds);
+          return image.toDataURL("image/png");
+        };
       hits.current = [];
       if (!show) return;
       const marks = new Map<
@@ -158,8 +175,22 @@ export function Source({
     const obs = new ResizeObserver(draw);
     obs.observe(el);
     draw();
-    return () => obs.disconnect();
-  }, [cam, show, active, drawing, nodes, point, neighbors, sheet, compact]);
+    return () => {
+      obs.disconnect();
+      if (capture) capture.current = null;
+    };
+  }, [
+    cam,
+    show,
+    active,
+    drawing,
+    nodes,
+    point,
+    neighbors,
+    sheet,
+    compact,
+    capture,
+  ]);
   return (
     <div className="cadBox">
       <div className="cadTools">

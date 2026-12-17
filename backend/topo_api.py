@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from typing import Literal
 from functools import lru_cache
 import json
+from . import glm
 from .store import DATA, lock, load, encode
 from .topology import analyze, analyze_core, CORE_KEY
 
@@ -153,4 +154,24 @@ def core(key: str):
         meta = project(key)
         data = analyze_core(meta)
         edits = changes(key)
-        return {**data, "decisions": edits["actions"], "changes": edits}
+        return {**data, "decisions": edits["actions"], "changes": edits, "glmReady": glm.available()}
+
+
+@router.post("/{key}/inspect", response_model=glm.Advice)
+def inspect_region(key: str, task: glm.Inspection):
+    if key != CORE_KEY or not glm.available():
+        raise HTTPException(403, "GLM 辅助识别未启用")
+
+    def current():
+        meta = project(key)
+        if task.revision != meta["revision"] or task.version != changes(key)["version"]:
+            raise HTTPException(409, "图纸或修正记录已更新，请刷新后再试")
+        return meta
+
+    with lock:
+        graph = analyze_core(current())
+    # The provider can take tens of seconds. Do not block local work.
+    advice = glm.inspect(task, graph)
+    with lock:
+        current()
+    return advice

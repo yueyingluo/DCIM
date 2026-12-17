@@ -9,6 +9,8 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
     t = browser.new_page(viewport={"width": 1440, "height": 900})
     errors = []
+    inspections = []
+    t.on("request", lambda r: inspections.append(r.url) if r.url.endswith("/inspect") else None)
     t.on("pageerror", lambda e: errors.append(str(e)))
     t.set_default_timeout(20000)
     t.goto(os.getenv("TEST_SERVER") or (Path(__file__).resolve().parents[1] / "demo/DrawingDesk.html").as_uri())
@@ -60,6 +62,7 @@ with sync_playwright() as playwright:
     action("校对管理")
     action("核对连接")
     expect(t.locator(".pair canvas")).to_have_count(2)
+    expect(t.locator(".glm")).to_have_count(0)
     action("确认连接")
     expect(t.locator(".task")).to_have_count(1)
     t.locator(".categories button").nth(3).click()
@@ -106,6 +109,7 @@ with sync_playwright() as playwright:
     t.wait_for_selector(".drawing")
     action("查看供电拓扑")
     t.wait_for_selector(".diagram")
+    assert not inspections, inspections
     assert not errors, errors
     browser.close()
     print("Workspace checks passed")

@@ -8,7 +8,11 @@ import {
   type Network,
   type Link,
 } from "./topologyModel";
-export type Form = { type: "edit" | "add" | "replace"; link?: Link };
+export type Form = {
+  type: "edit" | "add" | "replace";
+  link?: Link;
+  draft?: Correction;
+};
 export function Editor({
   net,
   n,
@@ -28,9 +32,9 @@ export function Editor({
   busy: boolean;
   error: string;
 }) {
-  const [name, rename] = useState(n.attrs.人工名称 || n.id),
-    [kind, retype] = useState(n.kind),
-    [state, change] = useState(n.attrs.正常状态 || "");
+  const [name, rename] = useState(form.draft?.name || n.attrs.人工名称 || n.id),
+    [kind, retype] = useState(form.draft?.kind || n.kind),
+    [state, change] = useState(form.draft?.state || n.attrs.正常状态 || "");
   const [from, setFrom] = useState(form.link?.source || n.id),
     [to, setTo] = useState(form.link?.target || ""),
     [both, direction] = useState(form.link?.direction === "both");
@@ -68,6 +72,14 @@ export function Editor({
         </h2>
         {edit ? (
           <>
+            {form.draft && (
+              <p className="alertBox">
+                已填入 GLM 建议，请逐项核对。原值为{" "}
+                {[nameOf(n), n.kind, n.attrs.正常状态]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            )}
             <p>原始标识　{n.id}</p>
             <label>
               显示名称

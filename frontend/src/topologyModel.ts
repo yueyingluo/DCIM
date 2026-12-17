@@ -28,6 +28,7 @@ export interface Link {
 type Actions = Record<string, "accept" | "reject">;
 export interface Graph {
   changes?: Changes;
+  glmReady?: boolean;
   nodes: Device[];
   edges: Link[];
   scope: string[];

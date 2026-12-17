@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useRef, useEffect, useState, useMemo } from "react";
 import { Download, Search, X, Files, ArrowRight } from "lucide-react";
 import { download, type Sheet, type Project } from "./model";
 import type { Drawing } from "./render";
@@ -15,6 +15,7 @@ import {
 } from "./topologyModel";
 import { Editor, type Form } from "./Correction";
 import { BranchMap } from "./Flow";
+import { Assistant, type Capture } from "./Assistant";
 import { Source } from "./Source";
 import { Inspector } from "./Inspector";
 import { Review } from "./Review";
@@ -76,6 +77,8 @@ export function Topology({
     [analysis, setAnalysis] = useState(false);
   const [section, choose] = useState(p.key === CORE ? 1 : 0);
   const core = p.key === CORE;
+  const leftCapture = useRef<Capture | null>(null),
+    rightCapture = useRef<Capture | null>(null);
   useEffect(() => {
     let live = true;
     if (core)
@@ -196,11 +199,14 @@ export function Topology({
     focus(-1);
     simulate(next);
   }
-  function panel(r: Evidence, key: string) {
+  function panel(r: Evidence, key: string, second = false) {
     const sheet = sheets.find((s) => s.id === r.sheet);
     return (
       sheet && (
         <Source
+          capture={
+            g.glmReady ? (second ? rightCapture : leftCapture) : undefined
+          }
           point={r}
           sheet={sheet}
           drawing={drawing}
@@ -262,6 +268,31 @@ export function Topology({
     link &&
     (link.refs.find((r) => r.sheet !== link.refs[0].sheet) ||
       link.refs[link.refs.length - 1]);
+  const subject = link ? net.index.get(link.source) : n;
+  const assistant = g.glmReady &&
+    subject &&
+    (!link || link.status !== "manual") && (
+      <Assistant
+        key={JSON.stringify([
+          subject.id,
+          point,
+          link?.id,
+          c.version,
+          p.revision,
+        ])}
+        device={subject}
+        edge={link}
+        project={p.key}
+        revision={p.revision}
+        version={c.version}
+        capture={() =>
+          link
+            ? [leftCapture.current!(), rightCapture.current!()]
+            : [leftCapture.current!()]
+        }
+        draft={(draft) => edit({ type: "edit", draft })}
+      />
+    );
   const assumptions = net.nodes.filter((a) => normal(a).startsWith("假设"));
   return (
     <div className="powerDesk">
@@ -463,6 +494,7 @@ export function Topology({
               ))}
             </div>
             {panel(point, n.id)}
+            {assistant}
             <div className="chipList">
               {n.refs.map((r, i) => (
                 <button key={i} onClick={() => locate(r)}>
@@ -487,8 +519,9 @@ export function Topology({
             <strong>{link.reason}</strong>
             <div className="pair">
               {panel(link.refs[0], link.source)}
-              {panel(right, link.target)}
+              {panel(right, link.target, true)}
             </div>
+            {assistant}
             <div className="chipList">
               {link.refs.map((r, i) => (
                 <button
