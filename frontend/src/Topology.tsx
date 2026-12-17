@@ -73,10 +73,9 @@ export function Topology({
     [strict, limit] = useState(false),
     [transfer, auto] = useState(false),
     [route, focus] = useState(-1),
-    [last, remember] = useState(1);
+    [analysis, setAnalysis] = useState(false);
   const [section, choose] = useState(p.key === CORE ? 1 : 0);
-  const core = p.key === CORE,
-    analysis = module === 2;
+  const core = p.key === CORE;
   useEffect(() => {
     let live = true;
     if (core)
@@ -105,8 +104,8 @@ export function Topology({
     };
   }, [p]);
   useEffect(() => {
-    if (module === 1 || module === 2) remember(module);
     if (module === 0) {
+      setAnalysis(false);
       locate(undefined);
       inspect(undefined);
       edit(undefined);
@@ -184,16 +183,18 @@ export function Topology({
     list(false);
     locate(undefined);
     inspect(undefined);
-    if (module === 3) go(last);
+    if (module === 2) {
+      setAnalysis(false);
+      go(1);
+    }
   }
   function toggle(k: string) {
-    const next = new Set(analysis ? faults : []);
+    const next = new Set(faults);
     if (next.has(k)) next.delete(k);
     else next.add(k);
     if (!next.has(GRID)) auto(false);
     focus(-1);
     simulate(next);
-    go(2);
   }
   function panel(r: Evidence, key: string) {
     const sheet = sheets.find((s) => s.id === r.sheet);
@@ -265,7 +266,7 @@ export function Topology({
   return (
     <div className="powerDesk">
       {(problem || err) && <div className="alertBox">{problem || err}</div>}
-      {module === 3 ? (
+      {module === 2 ? (
         <Review
           section={section}
           choose={choose}
@@ -285,7 +286,7 @@ export function Topology({
             delete next.devices[k];
             apply(next);
           }}
-          back={() => go(core ? last : 0)}
+          back={() => go(core ? 1 : 0)}
         />
       ) : !core || problem || !n ? (
         <div className="clear">
@@ -347,7 +348,7 @@ export function Topology({
               className="queueBtn"
               onClick={() => {
                 choose(issues.some((f) => f.group !== "供电逻辑") ? 1 : 2);
-                go(3);
+                go(2);
               }}
             >
               {issues.length} 项待核对 <ArrowRight />
@@ -380,7 +381,7 @@ export function Topology({
                 <button
                   onClick={() => {
                     choose(4);
-                    go(3);
+                    go(2);
                   }}
                 >
                   {assumptions.length} 个开关常态待核
@@ -399,6 +400,11 @@ export function Topology({
               n={n}
               result={result}
               analysis={analysis}
+              switchMode={(active) => {
+                focus(-1);
+                setAnalysis(active);
+              }}
+              savedCount={faults.size}
               strict={strict}
               select={pick}
               toggle={toggle}

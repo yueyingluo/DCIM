@@ -284,7 +284,61 @@
   accent-color: var(--teal);
 }
 .inspector {
-  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.inspectorBody {
+  padding: 0 18px 18px;
+  overflow: auto;
+  min-height: 0;
+}
+.modes {
+  margin: 15px;
+  flex: none;
+}
+.powerDesk .inspector .modes button {
+  color: #53687b;
+  flex: 1;
+  font-size: 14px;
+  min-height: 38px;
+}
+.powerDesk .inspector .modes button[aria-pressed="true"] {
+  color: var(--teal);
+}
+.modes b {
+  background: #fff0d4;
+  color: #915000;
+  border-radius: 8px;
+  font-size: 11px;
+  padding: 0 5px;
+}
+.operating {
+  font-size: 12px;
+  color: #40776e;
+  background: #ebf8f4;
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.operating.simulated {
+  color: #94580b;
+  background: #fff3df;
+}
+.simulateAction {
+  width: 100%;
+  height: 38px;
+}
+.inspectorBody > .sideRow:first-child button {
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .canvasBar {
+    flex-wrap: wrap;
+  }
+  .operating {
+    order: 2;
+  }
 }
 .sideRow,
 .headingLine {
@@ -338,8 +392,8 @@
 }
 .scenario {
   padding: 16px 18px;
-  margin: -20px -20px 16px;
-  background: #f5fbfa;
+  margin: 15px -18px 12px;
+  background: #f7fafb;
   border-bottom: 1px solid #dceae6;
   border-top: none;
 }

@@ -176,7 +176,7 @@ export function Review({
       <div className="headingLine">
         <h2>校对管理</h2>
         <button className="outline" onClick={back}>
-          返回工作图 <ArrowUpRight />
+          {net.nodes.length ? "返回拓扑" : "返回图纸"} <ArrowUpRight />
         </button>
       </div>
       <div className="reviewLayout">
@@ -202,7 +202,7 @@ export function Review({
           ))}
           <small>
             图纸按当前文件管理。连接和分析仅覆盖 C 项目的 5
-            张核心图。模拟退出不更改设计记录。
+            张核心图。故障模拟不更改设计记录。
           </small>
         </div>
         <div className="tasks">

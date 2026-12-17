@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Pencil, FileSearch, Plus, X, ChevronRight } from "lucide-react";
+import {
+  Pencil,
+  FileSearch,
+  Plus,
+  X,
+  ChevronRight,
+  Route as RouteIcon,
+  Unplug,
+} from "lucide-react";
 import {
   type Study,
   normal,
@@ -21,6 +29,8 @@ export function Inspector({
   n,
   result,
   analysis,
+  switchMode,
+  savedCount,
   strict,
   select,
   toggle,
@@ -41,6 +51,8 @@ export function Inspector({
   n: Device;
   result: Study;
   analysis: boolean;
+  switchMode: (active: boolean) => void;
+  savedCount: number;
   strict: boolean;
   select: (k: string) => void;
   toggle: (k: string) => void;
@@ -104,240 +116,281 @@ export function Inspector({
   );
   return (
     <div className="inspector">
-      {analysis && (
-        <div className="scenario">
-          <div className="sideRow">
-            <h3>模拟退出</h3>
-            <button onClick={clear}>重置</button>
+      <div className="seg modes" role="group" aria-label="拓扑工具">
+        <button aria-pressed={!analysis} onClick={() => switchMode(false)}>
+          <RouteIcon />
+          供电追踪
+        </button>
+        <button
+          aria-label="故障模拟"
+          aria-pressed={analysis}
+          onClick={() => switchMode(true)}
+        >
+          <Unplug />
+          故障模拟{savedCount > 0 && <b>{savedCount}</b>}
+        </button>
+      </div>
+      <div
+        className="inspectorBody"
+        key={(analysis ? "simulate" : "trace") + id}
+      >
+        <div className="sideRow">
+          <small>
+            {n.kind} · #{n.refs[0].seq}
+          </small>
+          <button onClick={source}>
+            <FileSearch />
+            查看原图
+          </button>
+        </div>
+        <h2>{nameOf(n)}</h2>
+        {!analysis && (
+          <div className="factsLine">
+            {[
+              state,
+              n.attrs.型号,
+              n.attrs.容量,
+              n.attrs.参数,
+              n.attrs.额定电流,
+              n.attrs.用途,
+              n.attrs.电压,
+            ]
+              .filter(Boolean)
+              .join("　")}
           </div>
-          <div className="chipList">
-            {faults.map((k) => (
-              <button key={k} onClick={() => toggle(k)}>
-                {label(k)}
-                <X />
-              </button>
-            ))}
+        )}
+        {analysis ? (
+          <button className="primary simulateAction" onClick={() => toggle(id)}>
+            {result.faults.has(id)
+              ? "取消停运"
+              : state
+                ? "模拟断开"
+                : "模拟停运"}
+          </button>
+        ) : (
+          <div className="sideActions">
+            <button className="outline" onClick={edit}>
+              <Pencil />
+              修正设备
+            </button>
+            <button className="outline" onClick={add}>
+              <Plus />
+              添加连接
+            </button>
           </div>
-          {!faults.length && (
-            <p>选择图中设备加入模拟，可同时断开多处。也可从下方场景开始。</p>
-          )}
-          <div className="presets">
-            {[GRID, "1TR-01A", "01UPS-01A"].map(
-              (k) =>
-                net.index.has(k) &&
-                !faults.includes(k) && (
-                  <button key={k} onClick={() => toggle(k)}>
-                    + {k}
-                  </button>
-                ),
+        )}
+        {pending.map((e) => (
+          <button key={e.id} className="warning" onClick={() => link(e)}>
+            {e.reason} · 核对
+            <ChevronRight />
+          </button>
+        ))}
+        {tie(id) && <p>母联对侧在本次范围外，不把它当作供电来源。</p>}
+        {analysis && (
+          <div className="scenario">
+            <div className="sideRow">
+              <h3>
+                {faults.length ? "已停运 · " + faults.length : "快速模拟"}
+              </h3>
+              {faults.length > 0 && <button onClick={clear}>重置模拟</button>}
+            </div>
+            <div className="chipList">
+              {faults.map((k) => (
+                <button
+                  key={k}
+                  aria-label={"恢复 " + label(k)}
+                  onClick={() => toggle(k)}
+                >
+                  {label(k)}
+                  <X />
+                </button>
+              ))}
+            </div>
+            {!faults.length && (
+              <p>点选图中设备，再模拟停运。可叠加多个故障，不会修改图纸。</p>
+            )}
+            {!faults.length && (
+              <div className="presets">
+                {[GRID, "1TR-01A", "01UPS-01A"].map(
+                  (k) =>
+                    net.index.has(k) &&
+                    !faults.includes(k) && (
+                      <button key={k} onClick={() => toggle(k)}>
+                        {k === GRID
+                          ? "市电中断"
+                          : k === "1TR-01A"
+                            ? "变压器故障"
+                            : "UPS 01 故障"}
+                      </button>
+                    ),
+                )}
+              </div>
+            )}
+            {faults.includes(GRID) && (
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={!canTransfer}
+                  checked={transfer}
+                  onChange={(e) => auto(e.target.checked)}
+                />
+                切换至柴发（按 #16 工况）
+              </label>
+            )}
+            {transfer && (
+              <p>
+                {result.now.switched
+                  ? "市电进线断开，柴发进线合闸。"
+                  : "柴发或进线不可用，未投入。"}
+              </p>
+            )}
+            {faults.length > 0 && (
+              <>
+                <div className="sideRow">
+                  <strong>影响范围</strong>
+                  <div className="seg">
+                    <button aria-pressed={!all} onClick={() => expand(false)}>
+                      列头柜
+                    </button>
+                    <button aria-pressed={all} onClick={() => expand(true)}>
+                      全部设备
+                    </button>
+                  </div>
+                </div>
+                {result.now.limited || result.base.limited ? (
+                  <p>路径过多，结果不完整。</p>
+                ) : (
+                  <>
+                    {group(lost, "完全停电", "red")}
+                    {group(reduced, "失去冗余", "gold")}
+                  </>
+                )}
+                <p>
+                  {!total
+                    ? "基准下没有可达对象，无法比较。"
+                    : "原有 " + total + " 个可供电对象。"}
+                  {net.pending.length > 0 ? "待核连接未计入。" : ""}
+                  电池按短时可用计算，不估算续航或容量。
+                </p>
+              </>
             )}
           </div>
-          {faults.includes(GRID) && (
-            <label>
-              <input
-                type="checkbox"
-                disabled={!canTransfer}
-                checked={transfer}
-                onChange={(e) => auto(e.target.checked)}
-              />
-              按 #16 失电工况模拟柴发切换
-            </label>
-          )}
-          {transfer && (
+        )}
+        {analysis && isReduced && (
+          <p className="warning">
+            失去冗余 ·{" "}
+            {result.batteryOnly.includes(id)
+              ? "仅靠蓄电池维持"
+              : units(before) > units(current)
+                ? "可用 UPS 从 " +
+                  units(before) +
+                  " 台降至 " +
+                  units(current) +
+                  " 台"
+                : result.now.switched
+                  ? "柴发接替市电"
+                  : "部分供电或后备支路退出"}
+          </p>
+        )}
+        {analysis && result.lost.includes(id) && (
+          <p className="alertBox">
+            完全停电 · 模拟前有 {before.length} 条有效路径
+          </p>
+        )}
+        {!analysis && id === GRID && net.index.has(cabinet(1)) && (
+          <button className="inline" onClick={() => select(cabinet(1))}>
+            从 RPPA-01A 回看整条路径 <ChevronRight />
+          </button>
+        )}
+        <div className="traceBox">
+          <div className="sideRow">
+            <h3>{analysis && faults.length ? "模拟后供电来源" : "供电来源"}</h3>
+            <small>{current.length} 条有效路径</small>
+          </div>
+          {!main ? (
             <p>
-              {result.now.switched
-                ? "市电进线断开，柴发进线合闸。"
-                : "柴发或进线不可用，未投入。"}
+              {pending.length
+                ? "待核连接尚未采用。"
+                : result.faults.has(id)
+                  ? "该设备已模拟停运。"
+                  : !result.now.closed.has(id)
+                    ? "开关断开或常态未确认，溯源停止。"
+                    : "当前没有可达电源。"}
             </p>
-          )}
-          {faults.length > 0 && (
+          ) : (
             <>
-              <div className="sideRow">
-                <strong>基准可达 {total} 个</strong>
-                <div className="seg">
-                  <button aria-pressed={!all} onClick={() => expand(false)}>
-                    列头柜
-                  </button>
-                  <button aria-pressed={all} onClick={() => expand(true)}>
-                    全部设备
-                  </button>
-                </div>
-              </div>
-              {result.now.limited || result.base.limited ? (
-                <p>路径过多，结果不完整。</p>
-              ) : (
-                <>
-                  {group(lost, "完全停电", "red")}
-                  {group(reduced, "失去冗余", "gold")}
-                </>
-              )}
               <p>
-                {!total ? "基准下没有可达对象，无法比较。" : "与设计工况比较。"}
-                {net.pending.length > 0 ? "待核连接未计入。" : ""}
-                电池按短时可用计算，不估算续航或容量。
+                {Array.from(new Set(current.map((r) => label(r.path[0])))).join(
+                  "、",
+                )}{" "}
+                {current.every((r) => r.battery) ? "· 电池供电" : ""}
               </p>
+              {rows.length > 1 && (
+                <select
+                  aria-label="选择上游路径"
+                  value={focus ? rows.indexOf(focus) : -1}
+                  onChange={(e) => trace(rows[Number(e.target.value)])}
+                >
+                  <option value="-1">高亮全部有效路径</option>
+                  {rows.map((r, i) => (
+                    <option key={i} value={i}>
+                      {r.reserve ? "备用" : "有效"} · {label(r.path[0])}{" "}
+                      {r.path
+                        .filter((k) => net.index.get(k)?.kind === "UPS")
+                        .join(" ")}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <details open={!!focus}>
+                <summary>
+                  {focus ? "查看所选路径" : "展开第一条路径"} ·{" "}
+                  {main.path.length} 个节点
+                </summary>
+                <ol>
+                  {main.path.map((k) => (
+                    <li key={k}>
+                      <button onClick={() => select(k)}>
+                        {label(k)} <small>{net.index.get(k)?.kind}</small>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              {!!backup.length && (
+                <small>{backup.length} 条电池后备支路，不计为独立市电。</small>
+              )}
             </>
           )}
         </div>
-      )}
-      <div className="sideRow">
-        <small>
-          {n.kind} · #{n.refs[0].seq}
-        </small>
-        <button title="修正设备" onClick={edit}>
-          <Pencil />
-          修正
-        </button>
-      </div>
-      <h2>{nameOf(n)}</h2>
-      <div className="factsLine">
-        {[
-          state,
-          n.attrs.型号,
-          n.attrs.容量,
-          n.attrs.参数,
-          n.attrs.额定电流,
-          n.attrs.用途,
-          n.attrs.电压,
-        ]
-          .filter(Boolean)
-          .join("　")}
-      </div>
-      <div className="sideActions">
-        <button className="outline" onClick={source}>
-          <FileSearch />
-          原图
-        </button>
-        <button className="primary" onClick={() => toggle(id)}>
-          {result.faults.has(id)
-            ? "恢复设备"
-            : analysis
-              ? "加入模拟"
-              : "模拟退出"}
-        </button>
-      </div>
-      {pending.map((e) => (
-        <button key={e.id} className="warning" onClick={() => link(e)}>
-          {e.reason} · 核对
-          <ChevronRight />
-        </button>
-      ))}
-      {tie(id) && <p>母联对侧在本次范围外，不把它当作供电来源。</p>}
-      {analysis && isReduced && (
-        <p className="warning">
-          失去冗余 ·{" "}
-          {result.batteryOnly.includes(id)
-            ? "仅靠蓄电池维持"
-            : units(before) > units(current)
-              ? "可用 UPS 从 " +
-                units(before) +
-                " 台降至 " +
-                units(current) +
-                " 台"
-              : result.now.switched
-                ? "柴发接替市电"
-                : "部分供电或后备支路退出"}
-        </p>
-      )}
-      {analysis && result.lost.includes(id) && (
-        <p className="alertBox">
-          完全停电 · 模拟前有 {before.length} 条有效路径
-        </p>
-      )}
-      {id === GRID && net.index.has(cabinet(1)) && (
-        <button className="inline" onClick={() => select(cabinet(1))}>
-          从 RPPA-01A 回看整条路径 <ChevronRight />
-        </button>
-      )}
-      <div className="traceBox">
-        <div className="sideRow">
-          <h3>上游溯源</h3>
-          <small>{current.length} 条有效路径</small>
-        </div>
-        {!main ? (
-          <p>
-            {pending.length
-              ? "待核连接尚未采用。"
-              : result.faults.has(id)
-                ? "此设备正在模拟退出。"
-                : !result.now.closed.has(id)
-                  ? "开关断开或常态未确认，溯源停止。"
-                  : "当前没有可达电源。"}
-          </p>
-        ) : (
-          <>
-            <p>
-              {Array.from(new Set(current.map((r) => label(r.path[0])))).join(
-                "、",
-              )}{" "}
-              {current.every((r) => r.battery) ? "· 电池供电" : ""}
-            </p>
-            {rows.length > 1 && (
-              <select
-                aria-label="选择上游路径"
-                value={focus ? rows.indexOf(focus) : -1}
-                onChange={(e) => trace(rows[Number(e.target.value)])}
-              >
-                <option value="-1">高亮全部有效路径</option>
-                {rows.map((r, i) => (
-                  <option key={i} value={i}>
-                    {r.reserve ? "备用" : "有效"} · {label(r.path[0])}{" "}
-                    {r.path
-                      .filter((k) => net.index.get(k)?.kind === "UPS")
-                      .join(" ")}
-                  </option>
-                ))}
-              </select>
-            )}
-            <details open={!!focus}>
-              <summary>
-                {focus ? "查看所选路径" : "展开第一条路径"} · {main.path.length}{" "}
-                个节点
-              </summary>
-              <ol>
-                {main.path.map((k) => (
-                  <li key={k}>
-                    <button onClick={() => select(k)}>
-                      {label(k)} <small>{net.index.get(k)?.kind}</small>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            </details>
-            {!!backup.length && (
-              <small>{backup.length} 条电池后备支路，不计为独立市电。</small>
-            )}
-          </>
+        {!analysis && (
+          <details className="connections">
+            <summary>连接与参数 · {around.length}</summary>
+            {around.map((e) => (
+              <div key={e.id} className="sideRow">
+                <button
+                  onClick={() => select(e.source === id ? e.target : e.source)}
+                >
+                  {e.source === id ? "下游" : "上游"} ·{" "}
+                  {label(e.source === id ? e.target : e.source)}
+                </button>
+                <button title="核对依据" onClick={() => link(e)}>
+                  <FileSearch />
+                </button>
+                <button title="移除连接" onClick={() => remove(e)}>
+                  <X />
+                </button>
+              </div>
+            ))}
+
+            {Object.entries(n.attrs).map(([k, v]) => (
+              <p key={k}>
+                {k}　{v}
+              </p>
+            ))}
+          </details>
         )}
       </div>
-      <details className="connections">
-        <summary>设备与连接 · {around.length}</summary>
-        {around.map((e) => (
-          <div key={e.id} className="sideRow">
-            <button
-              onClick={() => select(e.source === id ? e.target : e.source)}
-            >
-              {e.source === id ? "下游" : "上游"} ·{" "}
-              {label(e.source === id ? e.target : e.source)}
-            </button>
-            <button title="核对依据" onClick={() => link(e)}>
-              <FileSearch />
-            </button>
-            <button title="移除连接" onClick={() => remove(e)}>
-              <X />
-            </button>
-          </div>
-        ))}
-        <button className="inline" onClick={add}>
-          <Plus />
-          添加连接
-        </button>
-        {Object.entries(n.attrs).map(([k, v]) => (
-          <p key={k}>
-            {k}　{v}
-          </p>
-        ))}
-      </details>
     </div>
   );
 }

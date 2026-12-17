@@ -349,22 +349,20 @@ function App() {
         </div>
         <div className="crumb">
           <nav className="modules">
-            {["图纸整理", "拓扑解析", "供电分析", "校对管理"].map(
-              (label, i) => (
-                <button
-                  key={label}
-                  aria-pressed={module === i}
-                  disabled={editing}
-                  onClick={() => {
-                    setWide(false);
-                    if (!topo) enter("");
-                    setModule(i);
-                  }}
-                >
-                  {label}
-                </button>
-              ),
-            )}
+            {["图纸整理", "供电拓扑", "校对管理"].map((label, i) => (
+              <button
+                key={label}
+                aria-pressed={module === i}
+                disabled={editing}
+                onClick={() => {
+                  setWide(false);
+                  if (!topo) enter("");
+                  setModule(i);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </nav>
           <ChevronRight />
           <button onClick={() => pop("project")} disabled={editing}>
@@ -772,8 +770,8 @@ function App() {
                 }}
               >
                 {[16, 21, 22, 87, 98].includes(s.seq)
-                  ? "查看此图拓扑"
-                  : "进入核心拓扑"}{" "}
+                  ? "查看供电拓扑"
+                  : "打开供电拓扑"}{" "}
                 <ArrowUpRight />
               </button>
             )}

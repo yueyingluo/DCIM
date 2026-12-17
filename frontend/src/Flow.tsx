@@ -281,7 +281,7 @@ export function BranchMap({
     const hint = unresolved
       ? "待核对"
       : faults.has(id)
-        ? "模拟退出"
+        ? "模拟停运"
         : bad.has(id)
           ? "完全停电"
           : result.batteryOnly.includes(id)
@@ -400,6 +400,13 @@ export function BranchMap({
             展开开关
           </button>
         </div>
+        <span className="spacer" />
+        <span
+          className={faults.size ? "operating simulated" : "operating"}
+          role="status"
+        >
+          {faults.size ? "模拟中 · " + faults.size + " 处停运" : "设计工况"}
+        </span>
         <span className="spacer" />
         <button title="缩小" onClick={() => scale(Math.max(0.7, zoom - 0.2))}>
           <Minus />
