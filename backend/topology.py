@@ -179,7 +179,13 @@ def high(g, pg, states):
     if not (bus and src):
         return
     side = src.text[-1]
-    bar = g.node("10kV · " + side, "母线", bus, pg.bus(bus), 参数=bus.text)
+    bar = g.node(
+        "10kV · " + (side if src.text[-2] == "1" else src.text[-2:]),
+        "母线",
+        bus,
+        pg.bus(bus),
+        参数=bus.text,
+    )
     grid = g.node(src.text[3:], "市电", src, 电压="10kV")
     gensrc = pg.first("引自[：:].*GEP.*")
     gen = g.node(gensrc.text[3:], "柴发进线", gensrc) if gensrc else None
@@ -229,11 +235,13 @@ def high(g, pg, states):
 def low(g, pg, feeders):
     main = pg.first("主铜母线")
     u = pg.first("U电铜母线")
-    cabs = pg.find(r"01AN-\d+[AB]")
-    circuits = pg.find(r"01AN-\d+[AB]-\d+")
+    cabs = pg.find(r"\d{2}AN-\d+[AB]")
+    circuits = pg.find(r"\d{2}AN-\d+[AB]-\d+")
     if not cabs:
         return
     side = cabs[0].text[-1]
+    if cabs[0].text[:2] != "01":
+        side = cabs[0].text[:2] + side
     mainid = "主母线 · " + side
     uid = "UPS 母线 · " + side
     for name, m in [(mainid, main), (uid, u)]:
@@ -305,6 +313,24 @@ def low(g, pg, feeders):
             )
             g.edge(ak.text, tx.text, "变压器馈线柜与变压器", ak, tx)
         g.node(tx.text, "变压器", tx, pg.first("2500kVA.*"))
+        if src and ak and ak.text not in g.nodes:
+            upstream = [
+                e for e in g.edges if e["target"] == tx.text and "AH" in e["source"]
+            ]
+            g.node(ak.text, "负荷开关", ak, src, 柜号=ak.text)
+            if len(upstream) == 1:
+                old = upstream[0]
+                g.edges.remove(old)
+                g.edge(
+                    old["source"],
+                    ak.text,
+                    f"高压图为 {old['source']}，低压引自 {src.text}，柜号冲突",
+                    src,
+                    ak,
+                    tx,
+                    status="pending",
+                )
+            g.edge(ak.text, tx.text, "变压器馈线柜与变压器", ak, tx)
         for tag in cabs:
             use = near(
                 pg.find("电 *源 *进 *线|母 *联|UPS手动维护旁路|母联隔离"),
@@ -330,6 +356,9 @@ def low(g, pg, feeders):
         if not use:
             continue
         name = use.text
+        conflict = tag.text[:2] != cabs[0].text[:2]
+        if conflict:
+            key += f" · 图{pg.sheet['seq']}"
         switch(key, tag, name)
         g.node(key, "开关", use)
         if name.startswith("UPS"):
@@ -339,8 +368,10 @@ def low(g, pg, feeders):
             ups = next(
                 (
                     m
-                    for m in pg.find(r"01UPS-\d+[AB]")
-                    if int(m.text[6:8]) == wanted and abs(m.x - tag.x) < 14500
+                    for m in pg.find(cabs[0].text[:2] + r"UPS-\d+[AB]")
+                    if int(m.text[6:-1]) == wanted
+                    and m.text[-1] == key.split("-")[1][-1]
+                    and abs(m.x - tag.x) < 14500
                 ),
                 None,
             )
@@ -348,11 +379,31 @@ def low(g, pg, feeders):
                 continue
             kva = near(pg.find("600KVA"), ups, 2000, 5000)
             g.node(ups.text, "UPS", ups, kva, 容量=kva and kva.text, 方向="输入 → 输出")
+            status = "pending" if conflict else "inferred"
+            warning = f"回路 {tag.text} 与所在柜段 {cabs[0].text[:2]}AN 不符"
+            if conflict:
+                g.node(key, "开关", cabs[0], 识别="柜段冲突")
             if name == "UPS输入":
                 g.edge(mainid, key, "主铜母线接 UPS 输入开关")
-                g.edge(key, ups.text, "输入回路与相邻 UPS 柜", tag, use, ups)
+                g.edge(
+                    key,
+                    ups.text,
+                    warning if conflict else "输入回路与相邻 UPS 柜",
+                    tag,
+                    use,
+                    ups,
+                    status=status,
+                )
             else:
-                g.edge(ups.text, key, "UPS 输出回路", ups, use, tag)
+                g.edge(
+                    ups.text,
+                    key,
+                    warning if conflict else "UPS 输出回路",
+                    ups,
+                    use,
+                    tag,
+                    status=status,
+                )
                 g.edge(key, uid, "输出回路接 U 电铜母线")
         else:
             g.edge(uid, key, "U 电铜母线接出线开关", u, tag, use)
@@ -362,10 +413,10 @@ def low(g, pg, feeders):
                 feeders[key] = (tag, dest, name.replace("服务器机房", ""))
 
 
-def schedules(g, table, template, feeders):
+def schedules(g, tables, templates, feeders):
     groups = defaultdict(list)
-    if table:
-        for tag in sorted(table.find(r"01AN-\d+[AB]-\d+"), key=lambda m: m.y):
+    for table in tables:
+        for tag in sorted(table.find(r"\d{2}AN-\d+[AB]-\d+"), key=lambda m: m.y):
             row = sorted(
                 [m for m in table.text if m.x > tag.x and abs(m.y - tag.y) < 85],
                 key=lambda m: m.x,
@@ -373,13 +424,16 @@ def schedules(g, table, template, feeders):
             dest = next((m for m in row if m.text.startswith("RPPA-")), None)
             if dest:
                 groups[tag.text].append((tag, dest, row))
-    master = template and template.first("以下表格.*按列头柜.*")
-    if master:
+    by_room = defaultdict(list)
+    for template in templates:
+        master = template.first("以下表格.*按列头柜.*")
+        if not master:
+            continue
+        rooms = template.find("M1-F.*")
         for m in template.find(r"RPPA-\d+[AB]"):
-            roommark = near(
-                [n for n in template.find("M1-F.*") if n.x < m.x], m, 3000, 110
-            )
+            roommark = near([n for n in rooms if n.x < m.x], m, 3000, 110)
             if roommark:
+                by_room[roommark.text, m.text].append((m, roommark, master, template))
                 g.roster.append(
                     dict(
                         room=roommark.text,
@@ -387,20 +441,18 @@ def schedules(g, table, template, feeders):
                         refs=[roommark.ref(), m.ref()],
                     )
                 )
+    expanded = set()
     for key, (tag, dest, room) in sorted(feeders.items()):
         matches = groups[key]
         code = dest.text
         identity = room + " / " + code
         refs = [tag, dest]
         evidence = [m for a, b, row in matches for m in (a, b)]
-        options = template.find(code) if template else []
-        records = [
-            (m, near([n for n in template.find("M1-F.*") if n.x < m.x], m, 3000, 110))
-            for m in options
-        ]
-        local = [(m, n) for m, n in records if n and n.text == room]
+        local = by_room[room, code]
+        master = local[0][2] if local else None
+        template = local[0][3] if local else None
         if len(local) == 1:
-            refs.extend(local[0])
+            refs.extend(local[0][:2])
         valid = len(matches) == 1 and matches[0][1].text == code
         reason = (
             "出线列与干线表同一回路、同一去向"
@@ -416,7 +468,7 @@ def schedules(g, table, template, feeders):
                 m
                 for rows in groups.values()
                 for a, b, row in rows
-                if b.text == code and a.text != key
+                if b.text == code and a.text != key and a.text[:2] == key[:2]
                 for m in (a, b)
             )
         if len(local) != 1 or not master:
@@ -448,6 +500,9 @@ def schedules(g, table, template, feeders):
         )
         if len(local) != 1 or not master:
             continue
+        if identity in expanded or len(template.find("MCCB630/3P")) != 1:
+            continue
+        expanded.add(identity)
         inc = template.first("MCCB630/3P")
         if not inc:
             continue
@@ -474,7 +529,7 @@ def schedules(g, table, template, feeders):
         g.edge(identity, inlet, "按清单实例化进线", master, local[0][0], inc)
         g.edge(inlet, bus, "列头柜进线接母线")
         for i, m in enumerate(
-            sorted(template.find("MCBN 63A 3P"), key=lambda n: n.x), 1
+            sorted(template.find(r"MCBN \d+A [13]P"), key=lambda n: n.x), 1
         ):
             out = near(template.find(r"机柜\d+|备用"), m, 1100)
             if not out:
@@ -513,7 +568,11 @@ def build(meta, items):
         for s in meta["sheets"]
         if s["category"] == "配电系统图" and not s.get("excluded")
     ]
-    wanted = ["SH-01", "SH-02", "SL-01", "SL-02", "SL-03", "SL-04", "SP-01", "SP-06"]
+    wanted = [
+        f"{prefix}-{i:02}"
+        for prefix, last in [("SH", 5), ("SC", 3), ("SL", 32), ("SP", 7), ("SY", 5)]
+        for i in range(1, last + 1)
+    ]
     pages = {}
     for k in wanted:
         matches = [s for s in eligible if s["number"].endswith("-" + k)]
@@ -539,31 +598,80 @@ def build(meta, items):
                     states = row
         for k, pg in pages.items():
             if k.startswith("SH"):
-                high(graph, pg, states)
+                other = pages.get("SH-03")
+                label = other and other.first(".*市电正常")
+                high(
+                    graph,
+                    pg,
+                    (
+                        states
+                        if k in ("SH-01", "SH-02")
+                        else operating_table(other, label) if label else []
+                    ),
+                )
             if k.startswith("SL"):
                 low(graph, pg, feeders)
             for m in pg.text:
                 if "联锁" in m.text and "合闸" in m.text:
                     graph.rules.append(m.ref())
-        for a, b in [("SH-01", "SH-02"), ("SL-01", "SL-04")]:
-            if a in pages and b in pages:
-                ma = pages[a].first("(?:接至)+[0-9A-Z-]+B")
-                mb = pages[b].first("(?:接至)+[0-9A-Z-]+A")
-                if ma and mb:
-                    graph.edge(
-                        mb.text.replace("接至", ""),
-                        ma.text.replace("接至", ""),
-                        "两侧图签互指，母联受开关状态约束",
-                        ma,
-                        mb,
-                        status="matched",
-                        direction="both",
-                    )
-        schedules(graph, pages.get("SP-06"), pages.get("SP-01"), feeders)
+        from .dc import panel, cabinets
+
+        if "SH-05" in pages:
+            panel(graph, pages["SH-05"])
+        for key, page in pages.items():
+            if key.startswith("SC"):
+                cabinets(graph, page)
+        # Require reciprocal tags on two different sheets, including mirrored layouts.
+        pointers = {}
+        for k, pg in pages.items():
+            if not k.startswith(("SH", "SL")):
+                continue
+            for ref in pg.find(r"(?:接至)+[0-9A-Z-]+[AB]"):
+                remote = ref.text.replace("接至", "")
+                if remote in graph.nodes:
+                    for node in graph.nodes.values():
+                        if (
+                            node["attrs"].get("用途")
+                            in ("母联", "母联隔离", "母联断路器")
+                            and node["refs"][0]["sheet"] == pg.sheet["id"]
+                        ):
+                            pointers[node["id"]] = (remote, ref)
+        for start, (end, m) in pointers.items():
+            if start < end and end in pointers and pointers[end][0] == start:
+                graph.edge(
+                    start,
+                    end,
+                    "两侧图签互指，母联受开关状态约束",
+                    m,
+                    pointers[end][1],
+                    status="matched",
+                    direction="both",
+                )
+        schedules(
+            graph,
+            [pages[k] for k in ("SP-06", "SP-07") if k in pages],
+            [pages[f"SP-{i:02}"] for i in range(1, 6) if f"SP-{i:02}" in pages],
+            feeders,
+        )
+        for k, pg in pages.items():
+            if k.startswith("SY"):
+                for mark in pg.text:
+                    if mark.text in graph.nodes and graph.nodes[mark.text]["kind"] in (
+                        "变压器",
+                        "市电",
+                        "UPS",
+                    ):
+                        graph.node(mark.text, graph.nodes[mark.text]["kind"], mark)
     from .layouts import layouts
 
     used = (
-        [pg.sheet["id"] for pg in pages.values()]
+        list(
+            dict.fromkeys(
+                r["sheet"]
+                for obj in [*graph.nodes.values(), *graph.edges, *graph.roster]
+                for r in obj["refs"]
+            )
+        )
         if graph.nodes
         else layouts(graph, eligible, items)
     )

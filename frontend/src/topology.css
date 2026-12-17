@@ -1,6 +1,5 @@
 .modules,
 .tbar,
-.sourceBox > div,
 .topo h4,
 .inventory label {
   display: flex;
@@ -15,7 +14,7 @@
 .topo,
 .inventory,
 .stage,
-.sourceBox {
+.cadBox {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -69,8 +68,7 @@
   overflow: auto;
   min-height: 0;
 }
-.tlist button,
-.network button {
+.tlist button {
   white-space: normal;
   flex-direction: column;
   align-items: start;
@@ -98,198 +96,669 @@
     #f5f8fa;
   border-inline: 1px solid var(--line);
 }
-.network {
-  text-align: center;
-  max-width: 920px;
-  margin: 0 auto;
-  width: 100%;
+.modules button {
+  color: #607185;
+  font-weight: 500;
+  padding: 9px 12px;
 }
-.network > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
+.crumb > button {
+  max-width: 21vw;
+}
+.launch {
+  margin: 8px 20px;
+  background: #edf8f6;
+  color: #08776b;
+  padding: 10px;
+}
+.topo {
+  overflow: hidden;
+}
+.tbar .summaryBtn {
+  font-size: 13px;
+  color: #617387;
+  font-weight: 400;
+}
+.topo .amber {
+  color: #bc6515;
+}
+.tlist details {
+  margin: 1px 0;
+}
+.topo summary {
+  padding: 8px 6px;
+  font-weight: 550;
+  color: #37475a;
+}
+.tlist summary small {
+  float: right;
+}
+.tlist details button {
+  padding: 8px 16px;
+  margin: 1px 0;
+  gap: 3px;
+}
+.tlist details button strong {
+  font-weight: 550;
+}
+.tlist button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--teal);
 }
 .topo h4 {
-  margin: 20px 0 11px;
-  font-size: 14px;
+  margin: 23px 0 10px;
 }
-.network h4 {
-  justify-content: center;
-  color: #63758a;
-  font-weight: 500;
+.inventory label:focus-within,
+.topo input:focus,
+.topo select:focus {
+  outline: 2px solid #81ccc2;
 }
-.network button {
+.inventory input:focus {
+  outline: none;
+}
+.flow,
+.checks {
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+}
+.flowTop,
+.metrics,
+.level,
+.station,
+.factTitle,
+.analysisOptions,
+.wire,
+.reviewBtns,
+.cadTools,
+.pair,
+.proof,
+.pairView {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.flowTop,
+.pair,
+.analysisOptions,
+.metrics {
+  justify-content: space-between;
+}
+.level {
+  background: #e6edf1;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 1px;
+}
+.level button {
+  padding: 6px 13px;
+  font-size: 13px;
+  color: #637283;
+}
+.topo .level button[aria-pressed="true"] {
   background: white;
-  border: 1px solid #dbe4eb;
-  box-shadow: 0 3px 6px #2c516007;
-  width: clamp(145px, 31%, 245px);
-  align-items: center;
+  color: var(--teal);
+  box-shadow: 0 1px 4px #2246541f;
+  font-weight: 600;
+}
+.metrics {
+  margin: 17px 0 10px;
+  padding: 13px;
+  background: #ffffffed;
+  border: 1px solid #dfe7ed;
+  border-radius: 11px;
+}
+.metrics span {
+  flex: 1;
   text-align: center;
-  justify-content: center;
+  border-right: 1px solid var(--line);
+  font-size: 13px;
+  color: #637489;
 }
-.network button:hover {
-  border-color: var(--teal);
-  transform: translateY(-2px);
+.metrics span:last-child {
+  border: none;
 }
-.network .focusNode {
-  background: #087e72;
-  color: white;
-  width: fit-content;
-  align-items: center;
-  margin: auto;
-  padding: 17px 26px;
-  border-radius: 13px;
-  box-shadow: 0 5px 16px #06746b26;
-}
-.focusNode strong {
+.metrics b {
+  color: #19354b;
+  margin-left: 7px;
   font-size: 18px;
 }
-.network > svg:not(.map) {
-  color: #8195aa;
-  width: 22px;
-  height: 22px;
+.routeInfo {
+  text-align: center;
+  color: #63768a;
+  font-size: 12px;
   margin: 14px 0;
 }
-.network > svg + h4 {
-  margin-top: 0;
+.chain {
+  max-width: 490px;
+  margin: 0 auto 18px;
 }
-.network .flag {
-  width: auto;
-  flex-direction: row;
-  background: #fff2dc;
-  margin: 12px auto;
+.station {
+  width: 100%;
+  border-radius: 13px;
+  box-shadow: 0 3px 9px #1f466009;
+  border: 1px solid #dbe5eb;
+  padding: 12px 16px;
+  text-align: left;
+  white-space: normal;
+  background: #fff;
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.station strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 3px;
+}
+.station small {
+  font-size: 12px;
+}
+.topo .station[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(108deg, #086f68, #068878);
+  border-color: #08786e;
+  box-shadow: 0 6px 18px #08786e24;
+}
+.station[aria-pressed="true"] small {
+  color: #d5fff6;
+}
+.station[aria-pressed="true"] .glyph,
+.station[aria-pressed="true"] .chip {
+  background: #ffffff20;
+  color: white;
+}
+.station:hover {
+  border-color: #079888;
+}
+.glyph {
+  width: 38px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--mint);
+  color: #108676;
+  flex: none;
+  border-radius: 11px;
+}
+.glyph svg:not(.map) {
+  width: 21px;
+  height: 21px;
+}
+.glyph.power {
+  background: #fff1d9;
+  color: #cb7812;
+}
+.glyph.ups {
+  background: #edeafb;
+  color: #785cca;
+}
+.glyph.breaker {
+  background: #e9f2ff;
+  color: #4073b8;
+}
+.wire {
+  height: 35px;
+  justify-content: center;
+  color: #7897a5;
+  position: relative;
+}
+.wire:before {
+  content: "";
+  position: absolute;
+  width: 1px;
+  background: #98b8c3;
+  top: 0;
+  bottom: 8px;
+}
+.wire > svg {
+  align-self: end;
+  margin-bottom: 3px;
+}
+.wire button {
+  position: absolute;
+  left: 54%;
+  font-size: 12px;
+  color: #527587;
+}
+.chip {
+  padding: 3px 6px;
+  white-space: nowrap;
+  background: #eff4f8;
+  border-radius: 6px;
+}
+.fork {
+  margin: 0 0 0 14px;
+  font-size: 12px;
+}
+.fork summary {
+  padding: 4px 8px;
+  color: #147d75;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-height: 210px;
+  overflow: auto;
+}
+.chips button,
+.basis button {
+  padding: 6px 9px;
+  font-size: 12px;
+  color: #156d73;
+  background: #edf8f7;
+  margin: 3px;
+  white-space: normal;
 }
 .facts h3,
-.stage h3 {
+.stage h3,
+.facts p,
+.facts button,
+.factTitle,
+.checks button {
   overflow-wrap: anywhere;
-  line-height: 1.5;
+  white-space: normal;
 }
-.facts p {
-  margin: 7px 0 16px;
+.factTitle {
+  gap: 12px;
+  margin-bottom: 18px;
 }
-.pair,
-.proof {
-  display: flex;
-  justify-content: space-between;
-  margin: 5px 0;
+.factTitle h3 {
+  margin-top: 4px;
+}
+.factTitle button {
+  margin-left: auto;
+  padding: 7px;
+  background: #f3f7fa;
+  color: #4d6477;
+}
+.pair {
   padding: 6px 0;
-  gap: 10px;
+  text-align: right;
   font-size: 13px;
-  overflow-wrap: anywhere;
 }
 .pair small {
   flex: none;
 }
-.sourceBox {
-  min-height: 195px;
-  background: white;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  overflow: hidden;
+.reviewBtns {
+  margin: 18px 0 12px;
 }
-.sourceBox > div {
-  border-bottom: 1px solid var(--line);
-  padding: 7px;
-  gap: 3px;
-  font-size: 12px;
-}
-.sourceBox button {
-  padding: 4px;
-  color: var(--teal);
-}
-.sourceBox canvas {
-  width: 100%;
+.reviewBtns button {
   flex: 1;
-  min-height: 0;
-  height: 0;
+  font-size: 13px;
+  padding: 0 6px;
 }
-.facts .sourceBox {
-  height: 206px;
-  margin: 20px 0 8px;
-}
-.facts .sourceBox small {
-  display: none;
-}
-.facts .proof {
-  justify-content: flex-start;
-  white-space: normal;
-  text-align: left;
-  width: 100%;
+.flag,
+.alertLine {
+  display: block;
+  font-size: 13px;
   padding: 10px;
+  margin: 10px 0;
+  line-height: 1.7;
+  border-radius: 9px;
+  background: #fff5e4;
+  color: #9e5916;
+}
+.connection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf1f4;
+  gap: 5px;
+}
+.connection button {
+  justify-content: start;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 550;
+}
+.connection > small {
+  font-size: 12px;
+  padding-left: 32px;
+}
+.connection button[title] {
+  color: #8a9aa9;
+}
+.connection button[title]:hover {
+  color: #a4301f;
+  background: #fff0e8;
+}
+.proof {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
   background: #f6f8fa;
-  line-height: 1.5;
+  padding: 10px;
+  font-size: 13px;
+  margin: 5px 0;
 }
 .proof svg {
   margin-left: auto;
 }
-.facts .proof:disabled {
-  opacity: 1;
-  cursor: default;
-  color: #55697e;
+.facts > p {
+  margin: 16px 0;
 }
-@media (max-width: 1000px) {
-  .tgrid {
-    grid-template-columns: 215px 1fr 248px;
+.textAct {
+  color: var(--teal);
+  font-size: 13px;
+  padding: 6px;
+}
+.cadBox {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #dbe5eb;
+  overflow: hidden;
+  min-height: 270px;
+}
+.cadTools {
+  padding: 9px;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.cadTools button {
+  padding: 6px;
+  color: #416275;
+}
+.cadTools button:first-child {
+  color: var(--teal);
+  font-weight: 600;
+}
+.cadBox canvas {
+  width: 100%;
+  height: 0;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+.cadBox canvas:active {
+  cursor: grabbing;
+}
+.cadHint {
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #67798d;
+  border-top: 1px solid var(--line);
+  line-height: 1.6;
+}
+.pairView {
+  flex: 1;
+  align-items: stretch;
+}
+.pairView > div {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pairView > div > button {
+  justify-content: start;
+  white-space: normal;
+  font-weight: 600;
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.basis,
+.checks,
+.resultList {
+  background: white;
+  border: 1px solid #dee6ec;
+  border-radius: 11px;
+  padding: 18px;
+}
+.basis p,
+.checks p {
+  margin-top: 7px;
+}
+.checks button {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  font-size: 13px;
+  width: 100%;
+  padding: 11px 8px;
+  border-bottom: 1px solid #edf1f4;
+}
+.checks summary {
+  background: #f4f8fa;
+  border-radius: 8px;
+  padding: 11px;
+}
+.analysisOptions {
+  margin-top: 14px;
+  font-size: 13px;
+}
+.fix label {
+  display: block;
+  margin: 15px 0;
+  font-size: 13px;
+}
+.fix input,
+.fix select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #cedbe1;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+}
+.fix .actions {
+  grid-template-columns: 1fr 2fr;
+  padding: 15px 0 0;
+}
+@media (max-width: 1250px) {
+  .compare {
+    grid-template-columns: 215px minmax(0, 1fr) 257px;
+  }
+  .compare .cadTools button {
+    padding: 3px;
+  }
+  .compare .cadTools {
+    padding: 4px;
   }
   .inventory,
-  .facts,
-  .stage {
-    padding: 12px;
+  .stage,
+  .facts {
+    padding: 16px 12px;
   }
-  .tbar small {
+}
+@media (max-width: 1100px) {
+  .tgrid {
+    grid-template-columns: 215px 1fr 249px;
+  }
+  .crumb,
+  .modules {
+    gap: 3px;
+  }
+  .crumb {
+    padding-left: 5px;
+    margin-left: 2px;
+  }
+  .tbar .summaryBtn {
     display: none;
   }
-}
-@media (max-width: 760px) {
-  .tgrid {
-    display: flex;
+  .pairView {
     flex-direction: column;
-    overflow: auto;
   }
-  .inventory,
-  .facts,
-  .stage {
-    flex: none;
-    overflow: visible;
-  }
-  .inventory {
-    display: grid;
-    grid-template-columns: 1fr 32%;
-    gap: 6px;
-  }
-  .inventory h3,
-  .tlist {
-    grid-column: span 2;
-  }
-  .tlist {
-    max-height: 127px;
-  }
-  .stage .sourceBox {
-    min-height: 280px;
-  }
-  .tbar {
-    padding: 5px;
-    gap: 1px;
-  }
-  .tbar button {
-    padding: 8px 5px;
-    font-size: 12px;
-  }
-  .modules {
-    gap: 0;
-  }
-  .crumb .modules button {
-    max-width: none;
+  .crumb button {
     font-size: 13px;
   }
   .crumb > button {
-    max-width: 22vw;
+    max-width: 16vw;
+  }
+  .level button {
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 940px) {
+  .shell:has(.topo) {
+    height: 100dvh;
+  }
+  .modules button {
+    padding: 6px;
+  }
+  .tgrid {
+    grid-template-columns: 193px minmax(0, 1fr) 236px;
+  }
+  .flowTop {
+    flex-wrap: wrap;
+  }
+  .metrics span {
+    font-size: 11px;
+  }
+  .metrics b {
+    display: block;
+  }
+  .topo .inventory,
+  .topo .facts,
+  .topo .stage {
+    padding: 11px;
+  }
+}
+@media (max-width: 780px) {
+  .shell:has(.topo) {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .tgrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .stage,
+  .facts,
+  .inventory {
+    flex: none;
+  }
+  .inventory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 35%;
+    gap: 6px;
+  }
+  .inventory label,
+  .tlist,
+  .inventory h3 {
+    grid-column: span 2;
+  }
+  .tlist {
+    max-height: 145px;
+  }
+  .tbar {
+    padding: 5px;
+    gap: 3px;
+    overflow: auto;
+  }
+  .tbar button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .tbar svg {
+    display: none;
+  }
+  .modules button {
+    font-size: 12px;
+  }
+  .crumb {
+    flex-wrap: wrap;
+  }
+  .crumb > button {
+    max-width: 40vw;
+  }
+  .cadBox {
+    min-height: 390px;
   }
   .stage {
-    min-height: 350px;
+    overflow: visible;
   }
-  .modules {
-    flex-shrink: 0;
+  .stage .flowTop {
+    justify-content: center;
   }
+  .brand {
+    display: none;
+  }
+  .reviewBtns button {
+    height: 37px;
+  }
+  .pairView {
+    flex-direction: column;
+  }
+  .topo {
+    overflow: visible;
+  }
+  .tbar .outline {
+    padding: 5px;
+  }
+  .stage .cadTools button {
+    padding: 6px;
+  }
+  .wire button {
+    font-size: 11px;
+  }
+}
+.overviewToggle {
+  color: #08786e;
+  font-size: 13px;
+  margin-right: auto;
+  padding: 6px;
+}
+.branches details {
+  border: 1px solid #e0e8ef;
+  background: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+}
+.branches details[open] {
+  border-color: #86c2b8;
+}
+.branches summary {
+  font-size: 15px;
+}
+.branches .glyph {
+  vertical-align: middle;
+  margin: 0 5px;
+}
+.branches .chips {
+  margin: 4px 0 14px;
+}
+.branches p {
+  margin: 15px 0;
+}
+.branches .textAct {
+  margin: 4px 0 10px;
+}
+.topo .chips button[aria-pressed="true"] {
+  background: #0a8177;
+  color: white;
+}
+@media (max-width: 1150px) {
+  .flowTop {
+    flex-wrap: wrap;
+  }
+}
+
+.connection small button.seeLink {
+  display: inline;
+  padding-left: 6px;
+  font-size: 12px;
+  color: var(--teal);
+}
+.quality {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+.quality span {
+  flex: 1;
+  font-size: 12px;
+  background: #f2f6f9;
+  color: #4f6377;
+  border-radius: 9px;
+  padding: 12px;
+}
+.quality b {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  color: #233e52;
 }

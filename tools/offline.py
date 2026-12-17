@@ -18,18 +18,34 @@ samples = sorted(
     key=lambda a: a["name"],
 )
 
+
+def compact_geometry(key):
+    """Encode successive CAD coordinates as integer deltas without rounding input."""
+    path = DATA / key / "items.json.gz"
+    with gzip.open(path) as source:
+        items = json.load(source)
+    last = [0, 0]
+    for item in items:
+        xy = item[2]
+        for i, value in enumerate(xy):
+            fixed = round(value * 100)
+            axis = i % 2
+            delta = fixed - last[axis]
+            if fixed / 100 != value or max(abs(fixed), abs(delta)) >= 2**53:
+                return base64.b64encode(path.read_bytes()).decode()
+            xy[i] = delta
+            last[axis] = fixed
+    packed = gzip.compress(encode(items), compresslevel=6, mtime=0)
+    return "d100:" + base64.b64encode(packed).decode()
+
+
 payload = dict(
     topology={
         p["key"]: base64.b64encode(gzip.compress(encode(analyze(p)), mtime=0)).decode()
         for p in samples
     },
     projects=samples,
-    data={
-        s["key"]: base64.b64encode(
-            (DATA / s["key"] / "items.json.gz").read_bytes()
-        ).decode()
-        for s in samples
-    },
+    data={s["key"]: compact_geometry(s["key"]) for s in samples},
 )
 html = re.sub('<script.*?</script>|<link rel="stylesheet"[^>]+>', "", html)
 script = (

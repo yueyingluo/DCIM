@@ -52,7 +52,9 @@ const statuses = ["全部状态", "待复核", "自检通过", "已放行", "已
 const kind = (s: Sheet) =>
   s.excluded ? "off" : s.approved ? "ok" : s.issues.length ? "warn" : "pass";
 function App() {
-  const [topo, setTopo] = useState(false);
+  const [module, setModule] = useState(0),
+    [entry, enter] = useState("");
+  const topo = module !== 0;
   const [list, setList] = useState<Project[]>([]),
     [key, setKey] = useState(""),
     [id, setId] = useState("");
@@ -96,6 +98,7 @@ function App() {
     pop("");
   }
   function open(a: Project) {
+    enter("");
     reset();
     setKey(a.key);
     choose(
@@ -345,19 +348,22 @@ function App() {
         </div>
         <div className="crumb">
           <nav className="modules">
-            <button aria-pressed={!topo} onClick={() => setTopo(false)}>
-              图纸整理
-            </button>
-            <button
-              disabled={editing}
-              aria-pressed={topo}
-              onClick={() => {
-                setWide(false);
-                setTopo(true);
-              }}
-            >
-              拓扑解析
-            </button>
+            {["图纸整理", "拓扑解析", "供电分析", "校对管理"].map(
+              (label, i) => (
+                <button
+                  key={label}
+                  aria-pressed={module === i}
+                  disabled={editing}
+                  onClick={() => {
+                    setWide(false);
+                    if (!topo) enter("");
+                    setModule(i);
+                  }}
+                >
+                  {label}
+                </button>
+              ),
+            )}
           </nav>
           <ChevronRight />
           <button onClick={() => pop("project")} disabled={editing}>
@@ -389,6 +395,9 @@ function App() {
       </header>
       {topo ? (
         <Topology
+          module={module}
+          go={setModule}
+          entry={entry}
           key={p.key}
           p={p}
           drawing={data}
@@ -396,7 +405,7 @@ function App() {
             reset();
             choose(o);
             setMode("sheet");
-            setTopo(false);
+            setModule(0);
           }}
         />
       ) : (
@@ -741,6 +750,18 @@ function App() {
                 )}
               </section>
             </div>
+            {!editing && !s.excluded && s.category === "配电系统图" && (
+              <button
+                className="launch"
+                onClick={() => {
+                  setWide(false);
+                  enter(s.id);
+                  setModule(1);
+                }}
+              >
+                查看此图拓扑 <ArrowUpRight />
+              </button>
+            )}
             <div className="actions">
               <button
                 className="primary"

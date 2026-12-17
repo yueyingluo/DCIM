@@ -44,7 +44,9 @@ def paired_ups(g, pg, ties):
             g.edge(bus, key, "母联柜", direction="both")
             ties[key] = remote
     # Some DXF exports contain overlapping copies of the same cabinet text.
-    cabinets = {(m.text,round(m.x),round(m.y)):m for m in pg.find(prefix + r"UPS\d+")}
+    cabinets = {
+        (m.text, round(m.x), round(m.y)): m for m in pg.find(prefix + r"UPS\d+")
+    }
     for ups in cabinets.values():
         um = pg.first(prefix + "UM" + ups.text[-2:])
         if not um or not 3700 < um.x - ups.x < 4350:
@@ -173,18 +175,27 @@ def split_bus(g, pg):
 
 def layouts(g, eligible, items):
 
+    from .auxiliary import auxiliary
+
+    aux = []
     used = []
     ties = {}
     texts = [
         e
         for e in items
-        if len(e) > 3 and re.fullmatch(r"第.+组 市电段|DC1-LVSBR\d+-PMD\d+-LV01", e[3])
+        if len(e) > 3
+        and re.fullmatch(
+            r"\d[AB]-TR1(?:-UPS?11)?|第.+组 市电段|DC1-LVSBR\d+-PMD\d+-LV01", e[3]
+        )
     ]
     for s in eligible:
         l, t, r, b = s["bounds"]
         if not any(l < e[2][0] < r and t < e[2][1] < b for e in texts):
             continue
         pg = Page(s, items)
+        mark = pg.first(r"\d[AB]-TR1(?:-UPS?11)?")
+        if mark and (pg.first("低压进线总开关") or pg.first("整流器")):
+            aux.append((mark.text.split("-UP")[0], pg))
         before = len(g.edges)
         paired_ups(g, pg, ties)
         split_bus(g, pg)
@@ -206,4 +217,5 @@ def layouts(g, eligible, items):
                 status="matched",
                 direction="both",
             )
-    return used
+    auxiliary(g, aux)
+    return list(dict.fromkeys(used + [pg.sheet["id"] for _, pg in aux]))

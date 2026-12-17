@@ -4,7 +4,7 @@
 
 ## 免安装离线体验
 
-**[下载 DrawingDesk.html（约 15 MB）](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)** · [在仓库中查看文件](demo/DrawingDesk.html)
+**[下载 DrawingDesk.html（约 6 MB）](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)** · [在仓库中查看文件](demo/DrawingDesk.html)
 
 1. 下载并保留 `.html` 后缀。如果浏览器显示源代码，请在仓库文件页点击 **Download raw file**。
 2. 用新版 Chrome 打开本地文件即可离线使用，无需安装 Python、Node.js 或启动服务器。
@@ -14,16 +14,17 @@
 
 ## 模块二 · 配电拓扑与跨图拼接
 
-打开离线版或服务版，选择 project-c.dwg，点击顶部 **拓扑解析**。
+从图纸整理点击 **查看此图拓扑**，或选择 project-c.dwg 后直接进入顶部 **拓扑解析**。
 
-1. 在 **连接关系** 中搜索 01AN-12A-1，点击上下游设备逐级浏览。双向连接单列。分合状态取自设计图，未知状态不推定闭合。
-2. 在 **原图定位** 中点击图元证据。橙圈表示定位点，点击图号可回到图纸整理。
-3. 在 **跨图拼接** 中对照系统图和干线表。四个冲突默认不参与连线，可确认、排除或撤销。导出 JSON 的 edges 为当前采用的设计连接，withheld 为隔离项。请先核对图纸放行状态，未放行内容仅供预览。
-4. 服务版修改图纸后按新版本重算，旧版复核决定不自动继承。离线版包含三个样本的压缩拓扑快照，改框、改图号、排除或更改分类后需要服务版重新解析。
+1. **项目拓扑** 默认显示一条系统级路径。用全项目分支查看电源范围，点击柜体级或回路级展开。搜索 01AN-12A-1 可以复现下游 16 个机柜位的例子。
+2. **原图解析** 支持选择子图、点击识别框、滚轮缩放、拖动和显示隐藏。蓝色虚线表示软件关联，橙框是定位位置。模板重叠位置可重复点击。
+3. **跨图拼接** 对照原图与对应表格，支持确认、拒绝、更换两端和撤销。导出 JSON 的 edges 为当前采用的设计关系，withheld 为隔离项，validation 包含疑点。未放行数据仅供预览。
+4. **供电分析** 沿用选中的设备。分闸阻断，未知默认按可能导通处理，可切换严格模式。模拟退出对比已建模末端可达性。未模拟自动切换、互锁、容量和实际电池时长。
+5. **校对管理** 汇总待核连接、未匹配电池柜、未溯源末端、多路接入、开关状态及未建图清单。设备旁的铅笔可改名、类型和常态。连接可增删，保存后立即重算。修正按对象 ID 保留，缺失的对象暂不套用。离线版保留初始拓扑快照，改框和修改类别等操作后需服务版重算。
 
-当前 A、B、C 分别建图 18、6、8 张。重点覆盖英文 UPS 配对柜、分段市电和高低压至列头柜的链路。版式规则尚未覆盖全项目。详见[实测结果、已知缺口和硅基流动对照](docs/vision-comparison.md)。
+三套样本分别有 18/19、10/32、51/51 张系统图参与建图。详见[五项要求、样例疑点与复测步骤](docs/topology-acceptance.md)。[早期硅基流动对照](docs/vision-comparison.md)采用扩展前的样本范围，当前工作台无需密钥。
 
-GET /api/topology/{key} 返回 nodes、edges、schedule、roster、modes、rules、decisions 和参与图纸。原始边保留 pending，消费时须结合 decisions 排除未确认和已否决的边。POST 同一路径提交 edge、action（accept / reject / reset）和图纸 revision。节点及边的 refs 含图纸 ID、序号、根句柄与定位坐标。端子为逻辑入口和出口，不能用于现场操作或通电仿真。
+GET /api/topology/{key} 返回原始 nodes、edges、schedule、roster、modes、rules 和人工修正 changes。PUT 同一路径提交 revision、version、devices、connections、actions。POST 保留单边复核接口。前端 topologyModel.ts 统一应用修正、隔离待核连接和计算可达性。直接使用结果建议导出工作台 JSON。refs 含子图、坐标与根句柄。端子为逻辑入口和出口。
 
 ## 启动完整版
 
@@ -74,3 +75,5 @@ python -m tools.offline DrawingDesk.html
 ```
 
 可选工具 tools.verify 单独调用 GPL-3.0 的 LibreDWG Web，不打入 React 产物。对照结果见 reports/verification.json 和 reports/validation.md。生产路线为本地几何与文字规则，无大模型调用或按张 API 费用。转换器、字体和浏览器版本可能影响显示。由于依赖图签格式，陌生图纸应先人工验收。
+
+可选浏览器回归使用单独的 Playwright 环境。安装 playwright 与 Chromium 后运行 `python -m tools.check_workspace`，可以用 CHROMIUM_PATH 指定本机 Chromium。测试使用全新的离线浏览器上下文。

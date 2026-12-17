@@ -39,7 +39,12 @@ def decisions(key):
 @router.get("/{key}")
 def get(key: str):
     m = project(key)
-    return {**compute(key, m["revision"]), "decisions": decisions(key)}
+    edits = changes(key)
+    return {
+        **compute(key, m["revision"]),
+        "decisions": edits["actions"],
+        "changes": edits,
+    }
 
 
 class Decision(BaseModel):
@@ -56,12 +61,85 @@ def review(key: str, d: Decision):
             raise HTTPException(409, "图纸已更新，请刷新")
         if not any(e["id"] == d.edge for e in compute(key, m["revision"])["edges"]):
             raise HTTPException(404, "关系不存在")
-        data = decisions(key)
+        change = changes(key)
+        data = change["actions"]
         if d.action == "reset":
             data.pop(d.edge, None)
         else:
             data[d.edge] = d.action
-        path = DATA / key / "decisions.part"
-        path.write_bytes(encode(dict(revision=d.revision, decisions=data)))
+        change["version"] += 1
+        change["connections"] = [
+            c for c in change["connections"] if c["replaces"] != d.edge
+        ]
+        path = DATA / key / "corrections.part"
+        path.write_bytes(encode(change))
         path.replace(path.with_suffix(".json"))
         return data
+
+
+class Correction(BaseModel):
+    name: str = Field(max_length=160)
+    kind: str = Field(min_length=1, max_length=60)
+    state: Literal["合闸", "分闸", "未知", ""]
+
+
+class Connection(BaseModel):
+    source: str
+    target: str
+    direction: Literal["forward", "both"]
+    replaces: str = ""
+
+
+class Changes(BaseModel):
+    revision: int
+    version: int
+    devices: dict[str, Correction]
+    connections: list[Connection]
+    actions: dict[str, Literal["accept", "reject"]]
+
+
+def changes(key):
+    path = DATA / key / "corrections.json"
+    return (
+        json.loads(path.read_bytes())
+        if path.exists()
+        else dict(version=0, devices={}, connections=[], actions=decisions(key))
+    )
+
+
+@router.put("/{key}")
+def update_changes(key: str, d: Changes):
+    with lock:
+        m = project(key)
+        old = changes(key)
+        if d.revision != m["revision"] or d.version != old["version"]:
+            raise HTTPException(409, "图纸或人工修正已更新，请刷新后重试")
+        graph = compute(key, m["revision"])
+        nodes = {n["id"] for n in graph["nodes"]}
+        links = {e["id"] for e in graph["edges"]}
+        if (
+            d.devices.keys() - nodes - old["devices"].keys()
+            or d.actions.keys() - links - old["actions"].keys()
+        ):
+            raise HTTPException(422, "对象不存在")
+        seen = set()
+        for c in d.connections:
+            if (
+                c.model_dump() not in old["connections"]
+                and not {c.source, c.target} <= nodes
+            ):
+                raise HTTPException(422, "连接端点不存在")
+            pair = (c.source, c.target)
+            if (
+                c.source == c.target
+                or pair in seen
+                or c.replaces
+                and d.actions.get(c.replaces) != "reject"
+            ):
+                raise HTTPException(422, "无效连接或重复连接")
+            seen.add(pair)
+        d.version += 1
+        target = DATA / key / "corrections.part"
+        target.write_bytes(encode(d.model_dump()))
+        target.replace(target.with_suffix(".json"))
+        return d

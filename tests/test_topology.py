@@ -83,11 +83,15 @@ class TopologyTests(unittest.TestCase):
             self.assertIn(a + "→" + b, edges)
         uncertain = {e["source"] for e in self.c["edges"] if e["status"] == "pending"}
         self.assertEqual(
-            uncertain,
+            {x for x in uncertain if x.startswith("01AN")},
             {"01AN-" + num + side + "-4" for num in ["12", "13"] for side in "AB"},
         )
         self.assertEqual(
-            sum(n["kind"] == "微型断路器" for n in self.c["nodes"]), 16 * 22
+            sum(
+                n["kind"] == "微型断路器" and n["attrs"].get("区域") == "M1-F2-IT01"
+                for n in self.c["nodes"]
+            ),
+            16 * 22,
         )
 
     def test_excluded(self):
@@ -113,3 +117,58 @@ class TopologyTests(unittest.TestCase):
                 self.assertEqual(result, {} if a == "reset" else {edge: a})
             with self.assertRaises(HTTPException):
                 api.review("demo", api.Decision(edge=edge, action="accept", revision=0))
+
+    def test_conflicting_source_tags(self):
+        c = self.c
+        self.assertEqual(len(c["sheets"]), 51)
+        self.assertEqual(len(c["schedule"]), 124)
+        self.assertEqual(len([n for n in c["nodes"] if n["kind"] == "UPS"]), 64)
+        edges = {e["id"]: e["status"] for e in c["edges"]}
+        for seq, number in [(44, "08"), (48, "10")]:
+            self.assertEqual(edges[f"02AN-04A-01 · 图{seq}→{number}UPS-01A"], "pending")
+            self.assertNotIn(f"02AN-04A-01→{number}UPS-01A", edges)
+        self.assertEqual(edges["4AH08B→4AK-10B"], "pending")
+        self.assertNotIn("4AH08B→4TR-10B", edges)
+        self.assertEqual(sum(e["status"] == "pending" for e in c["edges"]), 34)
+        self.assertEqual(sum(e["status"] == "pending" for e in self.b["edges"]), 8)
+        self.assertTrue(any(n["kind"] == "整流器" for n in self.b["nodes"]))
+
+    def test_overlay_survives_revision(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            api, "DATA", Path(tmp)
+        ), patch.object(
+            api, "project", return_value={"revision": 2}
+        ) as project, patch.object(
+            api, "compute", return_value=self.c
+        ):
+            (Path(tmp) / "demo").mkdir()
+            draft = dict(
+                revision=2,
+                version=0,
+                devices={"01AN-12A-1": dict(name="测试", kind="断路器", state="分闸")},
+                connections=[
+                    dict(source="01AN-12A-1", target="01AN-12A-2", direction="forward")
+                ],
+                actions={},
+            )
+            api.update_changes("demo", api.Changes(**draft))
+            with self.assertRaises(HTTPException) as err:
+                api.update_changes("demo", api.Changes(**draft))
+            self.assertEqual(err.exception.status_code, 409)
+            project.return_value = {"revision": 3}
+            self.assertEqual(api.get("demo")["changes"]["devices"], draft["devices"])
+            draft.update(revision=3, version=1)
+            draft["connections"][0]["target"] = "01AN-12A-1"
+            with self.assertRaises(HTTPException) as err:
+                api.update_changes("demo", api.Changes(**draft))
+            self.assertEqual(err.exception.status_code, 422)
+
+    def test_battery_and_dc(self):
+        edges = {e["id"] for e in self.c["edges"]}
+        self.assertIn("直流屏 / QF1→直流屏 / ATS", edges)
+        self.assertIn("直流屏 / +HM→直流屏 / DH1", edges)
+        self.assertIn("CB-01UPS-01A / 总开关→01UPS-01A", edges)
+        self.assertEqual(
+            sum(n["kind"] == "熔断器式负荷开关" for n in self.c["nodes"]), 94
+        )
+        self.assertEqual(sum("待核" in n["attrs"] for n in self.c["nodes"]), 30)

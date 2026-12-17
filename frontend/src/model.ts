@@ -66,7 +66,20 @@ export async function projects(): Promise<Project[]> {
 }
 export async function geometry(p: Project): Promise<Entity[]> {
   if (!offline) return request("/" + p.key + "/items");
-  return unpack(offline.data[p.key]);
+  const data = offline.data[p.key];
+  if (!data.startsWith("d100:")) return unpack(data);
+  const items: Entity[] = await unpack(data.slice(5));
+  // Decode cumulative integer hundredths per axis across all entities.
+  const last = [0, 0];
+  for (const item of items) {
+    const points = item[2];
+    for (let i = 0; i < points.length; i++) {
+      const axis = i % 2;
+      last[axis] += points[i];
+      points[i] = last[axis] / 100;
+    }
+  }
+  return items;
 }
 export async function unpack(value: string) {
   const bytes = Uint8Array.from(atob(value), (x) => x.charCodeAt(0));
