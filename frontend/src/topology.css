@@ -1,446 +1,3 @@
-.modules,
-.tbar,
-.topo h4,
-.inventory label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.modules button[aria-pressed="true"],
-.topo button[aria-pressed="true"] {
-  color: var(--teal);
-  background: var(--mint);
-}
-.topo,
-.inventory,
-.stage,
-.cadBox {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  flex: 1;
-}
-.tbar {
-  padding: 10px 21px;
-  border-bottom: 1px solid var(--line);
-}
-.tbar button {
-  padding: 9px 14px;
-  font-weight: 600;
-}
-.tbar b,
-.flag {
-  background: #fff0d7;
-  color: #ad5d0a;
-  border-radius: 8px;
-  padding: 1px 7px;
-}
-.tgrid {
-  display: grid;
-  grid-template-columns: clamp(245px, 21vw, 330px) minmax(0, 1fr) clamp(
-      285px,
-      24vw,
-      360px
-    );
-  flex: 1;
-  min-height: 0;
-}
-.inventory,
-.facts,
-.stage {
-  padding: 22px 18px;
-  gap: 13px;
-  overflow: auto;
-}
-.inventory label,
-.inventory select {
-  padding: 10px;
-  background: white;
-  border: 1px solid #dae2e8;
-  border-radius: 8px;
-}
-.inventory input {
-  width: 100%;
-  border: none;
-  outline: 0;
-}
-.tlist {
-  overflow: auto;
-  min-height: 0;
-}
-.tlist button {
-  white-space: normal;
-  flex-direction: column;
-  align-items: start;
-  text-align: left;
-  padding: 11px 13px;
-  width: 100%;
-  font-size: 13px;
-  margin-bottom: 3px;
-  overflow-wrap: anywhere;
-}
-.tlist strong {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-}
-.topo small,
-.topo p {
-  color: #67798d;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.stage {
-  background:
-    radial-gradient(#dbe4eb 0.8px, transparent 0.9px) 0 0/16px 16px,
-    #f5f8fa;
-  border-inline: 1px solid var(--line);
-}
-.modules button {
-  color: #607185;
-  font-weight: 500;
-  padding: 9px 12px;
-}
-.crumb > button {
-  max-width: 21vw;
-}
-.launch {
-  margin: 8px 20px;
-  background: #edf8f6;
-  color: #08776b;
-  padding: 10px;
-}
-.topo {
-  overflow: hidden;
-}
-.tbar .summaryBtn {
-  font-size: 13px;
-  color: #617387;
-  font-weight: 400;
-}
-.topo .amber {
-  color: #bc6515;
-}
-.tlist details {
-  margin: 1px 0;
-}
-.topo summary {
-  padding: 8px 6px;
-  font-weight: 550;
-  color: #37475a;
-}
-.tlist summary small {
-  float: right;
-}
-.tlist details button {
-  padding: 8px 16px;
-  margin: 1px 0;
-  gap: 3px;
-}
-.tlist details button strong {
-  font-weight: 550;
-}
-.tlist button[aria-pressed="true"] {
-  box-shadow: inset 3px 0 var(--teal);
-}
-.topo h4 {
-  margin: 23px 0 10px;
-}
-.inventory label:focus-within,
-.topo input:focus,
-.topo select:focus {
-  outline: 2px solid #81ccc2;
-}
-.inventory input:focus {
-  outline: none;
-}
-.flow,
-.checks {
-  width: 100%;
-  max-width: 860px;
-  margin-inline: auto;
-}
-.flowTop,
-.metrics,
-.level,
-.station,
-.factTitle,
-.analysisOptions,
-.wire,
-.reviewBtns,
-.cadTools,
-.pair,
-.proof,
-.pairView {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.flowTop,
-.pair,
-.analysisOptions,
-.metrics {
-  justify-content: space-between;
-}
-.level {
-  background: #e6edf1;
-  padding: 3px;
-  border-radius: 9px;
-  gap: 1px;
-}
-.level button {
-  padding: 6px 13px;
-  font-size: 13px;
-  color: #637283;
-}
-.topo .level button[aria-pressed="true"] {
-  background: white;
-  color: var(--teal);
-  box-shadow: 0 1px 4px #2246541f;
-  font-weight: 600;
-}
-.metrics {
-  margin: 17px 0 10px;
-  padding: 13px;
-  background: #ffffffed;
-  border: 1px solid #dfe7ed;
-  border-radius: 11px;
-}
-.metrics span {
-  flex: 1;
-  text-align: center;
-  border-right: 1px solid var(--line);
-  font-size: 13px;
-  color: #637489;
-}
-.metrics span:last-child {
-  border: none;
-}
-.metrics b {
-  color: #19354b;
-  margin-left: 7px;
-  font-size: 18px;
-}
-.routeInfo {
-  text-align: center;
-  color: #63768a;
-  font-size: 12px;
-  margin: 14px 0;
-}
-.chain {
-  max-width: 490px;
-  margin: 0 auto 18px;
-}
-.station {
-  width: 100%;
-  border-radius: 13px;
-  box-shadow: 0 3px 9px #1f466009;
-  border: 1px solid #dbe5eb;
-  padding: 12px 16px;
-  text-align: left;
-  white-space: normal;
-  background: #fff;
-  gap: 13px;
-  overflow-wrap: anywhere;
-}
-.station strong {
-  display: block;
-  font-size: 15px;
-  margin-bottom: 3px;
-}
-.station small {
-  font-size: 12px;
-}
-.topo .station[aria-pressed="true"] {
-  color: white;
-  background: linear-gradient(108deg, #086f68, #068878);
-  border-color: #08786e;
-  box-shadow: 0 6px 18px #08786e24;
-}
-.station[aria-pressed="true"] small {
-  color: #d5fff6;
-}
-.station[aria-pressed="true"] .glyph,
-.station[aria-pressed="true"] .chip {
-  background: #ffffff20;
-  color: white;
-}
-.station:hover {
-  border-color: #079888;
-}
-.glyph {
-  width: 38px;
-  height: 38px;
-  display: inline-grid;
-  place-items: center;
-  background: var(--mint);
-  color: #108676;
-  flex: none;
-  border-radius: 11px;
-}
-.glyph svg:not(.map) {
-  width: 21px;
-  height: 21px;
-}
-.glyph.power {
-  background: #fff1d9;
-  color: #cb7812;
-}
-.glyph.ups {
-  background: #edeafb;
-  color: #785cca;
-}
-.glyph.breaker {
-  background: #e9f2ff;
-  color: #4073b8;
-}
-.wire {
-  height: 35px;
-  justify-content: center;
-  color: #7897a5;
-  position: relative;
-}
-.wire:before {
-  content: "";
-  position: absolute;
-  width: 1px;
-  background: #98b8c3;
-  top: 0;
-  bottom: 8px;
-}
-.wire > svg {
-  align-self: end;
-  margin-bottom: 3px;
-}
-.wire button {
-  position: absolute;
-  left: 54%;
-  font-size: 12px;
-  color: #527587;
-}
-.chip {
-  padding: 3px 6px;
-  white-space: nowrap;
-  background: #eff4f8;
-  border-radius: 6px;
-}
-.fork {
-  margin: 0 0 0 14px;
-  font-size: 12px;
-}
-.fork summary {
-  padding: 4px 8px;
-  color: #147d75;
-}
-.chips {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  max-height: 210px;
-  overflow: auto;
-}
-.chips button,
-.basis button {
-  padding: 6px 9px;
-  font-size: 12px;
-  color: #156d73;
-  background: #edf8f7;
-  margin: 3px;
-  white-space: normal;
-}
-.facts h3,
-.stage h3,
-.facts p,
-.facts button,
-.factTitle,
-.checks button {
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-.factTitle {
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.factTitle h3 {
-  margin-top: 4px;
-}
-.factTitle button {
-  margin-left: auto;
-  padding: 7px;
-  background: #f3f7fa;
-  color: #4d6477;
-}
-.pair {
-  padding: 6px 0;
-  text-align: right;
-  font-size: 13px;
-}
-.pair small {
-  flex: none;
-}
-.reviewBtns {
-  margin: 18px 0 12px;
-}
-.reviewBtns button {
-  flex: 1;
-  font-size: 13px;
-  padding: 0 6px;
-}
-.flag,
-.alertLine {
-  display: block;
-  font-size: 13px;
-  padding: 10px;
-  margin: 10px 0;
-  line-height: 1.7;
-  border-radius: 9px;
-  background: #fff5e4;
-  color: #9e5916;
-}
-.connection {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 24px;
-  padding: 10px 0;
-  border-bottom: 1px solid #edf1f4;
-  gap: 5px;
-}
-.connection button {
-  justify-content: start;
-  text-align: left;
-  font-size: 13px;
-  font-weight: 550;
-}
-.connection > small {
-  font-size: 12px;
-  padding-left: 32px;
-}
-.connection button[title] {
-  color: #8a9aa9;
-}
-.connection button[title]:hover {
-  color: #a4301f;
-  background: #fff0e8;
-}
-.proof {
-  width: 100%;
-  justify-content: start;
-  text-align: left;
-  background: #f6f8fa;
-  padding: 10px;
-  font-size: 13px;
-  margin: 5px 0;
-}
-.proof svg {
-  margin-left: auto;
-}
-.facts > p {
-  margin: 16px 0;
-}
-.textAct {
-  color: var(--teal);
-  font-size: 13px;
-  padding: 6px;
-}
 .cadBox {
   background: white;
   border-radius: 12px;
@@ -480,55 +37,6 @@
   border-top: 1px solid var(--line);
   line-height: 1.6;
 }
-.pairView {
-  flex: 1;
-  align-items: stretch;
-}
-.pairView > div {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.pairView > div > button {
-  justify-content: start;
-  white-space: normal;
-  font-weight: 600;
-  font-size: 15px;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.basis,
-.checks,
-.resultList {
-  background: white;
-  border: 1px solid #dee6ec;
-  border-radius: 11px;
-  padding: 18px;
-}
-.basis p,
-.checks p {
-  margin-top: 7px;
-}
-.checks button {
-  display: flex;
-  justify-content: space-between;
-  text-align: left;
-  font-size: 13px;
-  width: 100%;
-  padding: 11px 8px;
-  border-bottom: 1px solid #edf1f4;
-}
-.checks summary {
-  background: #f4f8fa;
-  border-radius: 8px;
-  padding: 11px;
-}
-.analysisOptions {
-  margin-top: 14px;
-  font-size: 13px;
-}
 .fix label {
   display: block;
   margin: 15px 0;
@@ -548,217 +56,440 @@
   grid-template-columns: 1fr 2fr;
   padding: 15px 0 0;
 }
-@media (max-width: 1250px) {
-  .compare {
-    grid-template-columns: 215px minmax(0, 1fr) 257px;
-  }
-  .compare .cadTools button {
-    padding: 3px;
-  }
-  .compare .cadTools {
-    padding: 4px;
-  }
-  .inventory,
-  .stage,
-  .facts {
-    padding: 16px 12px;
-  }
+.modules,
+.workbar,
+.canvasBar,
+.sideRow,
+.cadTools,
+.headingLine,
+.chipList,
+.presets,
+.keyline,
+.sideActions,
+.policy,
+.taskbar,
+.task,
+.seg,
+.finder,
+.powerDesk label:not(.fix label) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-@media (max-width: 1100px) {
-  .tgrid {
-    grid-template-columns: 215px 1fr 249px;
-  }
-  .crumb,
+.modules button {
+  padding: 9px 12px;
+  color: #607185;
+  font-weight: 550;
+}
+.modules button[aria-pressed="true"],
+.powerDesk button[aria-pressed="true"] {
+  color: var(--teal);
+  background: var(--mint);
+}
+.crumb > button {
+  max-width: 20vw;
+}
+.launch {
+  margin: 8px 20px;
+  background: #edf8f6;
+  color: #08776b;
+  padding: 10px;
+}
+.powerDesk,
+.mapWrap,
+.board,
+.cadBox,
+.reviewDesk,
+.evidence {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.powerDesk {
+  background: #f5f8fa;
+  color: #233950;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.powerDesk button:not(.primary, .outline) {
+  padding: 6px 9px;
+}
+.powerDesk p,
+.powerDesk small,
+.factsLine,
+.policy,
+.keyline {
+  color: #65778b;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.powerDesk h2 {
+  overflow-wrap: anywhere;
+}
+.workbar {
+  padding: 11px 23px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.workbar strong {
+  font-size: 17px;
+}
+.finder,
+.tasks input,
+.inspector select {
+  padding: 8px 11px;
+  border: 1px solid #d8e1ea;
+  border-radius: 9px;
+  background: white;
+}
+.finder {
+  position: relative;
+}
+.finder input {
+  border: 0;
+  outline: none;
+  background: none;
+  width: 178px;
+}
+.finder:focus-within {
+  border-color: var(--teal);
+}
+.finder > div {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 105%;
+  width: min(360px, 86vw);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 15px 30px #1633481c;
+  padding: 9px;
+  max-height: 47vh;
+  overflow: auto;
+}
+.finder button,
+.categories button {
+  width: 100%;
+  justify-content: space-between;
+}
+.queueBtn,
+.warning,
+.alertBox {
+  background: #fff5de;
+  color: #91550a;
+  padding: 8px 14px;
+  white-space: normal;
+}
+.workbody,
+.reviewLayout,
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(323px, 25vw, 390px);
+  min-height: 0;
+  flex: 1;
+  gap: 16px;
+}
+.workbody {
+  padding: 16px;
+}
+.mapWrap,
+.inspector,
+.tasks,
+.categories {
+  border: 1px solid #dfe7ed;
+  border-radius: 15px;
+  background: white;
+  overflow: auto;
+  box-shadow: 0 2px 4px #1e364404;
+}
+.mapWrap {
+  overflow: hidden;
+}
+.canvasBar,
+.keyline {
+  padding: 10px 15px;
+}
+.canvasBar {
+  border-bottom: 1px solid var(--line);
+}
+.seg {
+  background: #f1f5f8;
+  padding: 3px;
+  border-radius: 9px;
+  gap: 2px;
+}
+.powerDesk .seg button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 1px 4px #2438441a;
+  font-weight: 600;
+}
+.scroller {
+  container-type: size;
+  overflow: auto;
+  flex: 1;
+  background: radial-gradient(#e7edf1 0.8px, transparent 1px) 0 0/18px 18px;
+  display: flex;
+  align-items: safe center;
+}
+.map.diagram {
+  height: auto;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  margin: auto;
+}
+.map.diagram rect:hover {
+  fill: #b1e7de;
+}
+.mapTarget {
+  cursor: pointer;
+}
+.keyline,
+.policy {
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.keyline {
+  border-top: 1px solid var(--line);
+}
+.keyline span:before {
+  content: "";
+  display: inline-block;
+  background: #118e80;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+}
+.keyline span:nth-child(2):before {
+  background: #b3c1ce;
+}
+.keyline span:nth-child(3):before {
+  background: #df952e;
+}
+.keyline span:nth-child(4):before {
+  background: #c74349;
+}
+.policy {
+  padding-top: 9px;
+}
+.powerDesk input {
+  accent-color: var(--teal);
+}
+.inspector {
+  padding: 20px;
+}
+.sideRow,
+.headingLine {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.inspector h2,
+.inspector p,
+.traceBox select,
+.tasks p {
+  margin: 9px 0;
+}
+.inspector button:not(.primary),
+.task button,
+.inline {
+  color: var(--teal);
+}
+.sideActions {
+  margin: 17px 0;
+}
+.sideActions button {
+  flex: 1;
+  height: 39px;
+}
+.traceBox,
+.connections,
+.scenario {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+.traceBox select {
+  width: 100%;
+}
+.powerDesk summary {
+  cursor: pointer;
+  padding: 7px 0;
+  font-weight: 550;
+}
+.traceBox ol {
+  padding-left: 19px;
+  color: #567585;
+}
+.traceBox li button,
+.chipList button,
+.connections button,
+.task strong {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.scenario {
+  padding: 16px 18px;
+  margin: -20px -20px 16px;
+  background: #f5fbfa;
+  border-bottom: 1px solid #dceae6;
+  border-top: none;
+}
+.chipList,
+.presets {
+  flex-wrap: wrap;
+  margin: 9px 0;
+  gap: 6px;
+}
+.presets button,
+.chipList button {
+  background: #fff;
+  border: 1px solid #dce6ec;
+  font-size: 12px;
+}
+.impact {
+  border-radius: 8px;
+  padding: 4px 10px;
+  margin-top: 8px;
+}
+.impact b {
+  float: right;
+}
+.gold {
+  background: #fff3d9;
+  color: #925810;
+}
+.red {
+  background: #ffebeb;
+  color: #a02c38;
+}
+.reviewDesk {
+  width: min(1250px, 100%);
+  margin: auto;
+  padding: 28px;
+  gap: 20px;
+}
+.reviewLayout {
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+.categories {
+  padding: 12px;
+  align-self: start;
+}
+.powerDesk .categories button {
+  padding: 13px;
+}
+.categories small,
+.task small {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.categories small {
+  padding: 10px;
+}
+.tasks {
+  padding: 20px 24px;
+}
+.taskbar,
+.task {
+  flex-wrap: wrap;
+}
+.taskbar strong {
+  font-size: 17px;
+  margin-right: auto;
+}
+.task {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.task > div {
+  flex: 1;
+  min-width: 145px;
+}
+.clear {
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+  color: #678;
+}
+.evidence {
+  width: 94vw;
+  height: 90dvh;
+  max-height: 95dvh;
+  gap: 8px;
+}
+.evidence .pair {
+  grid-template-columns: 1fr 1fr;
+}
+.fix h2 {
+  display: flex;
+  justify-content: space-between;
+}
+@media (max-width: 1000px) {
   .modules {
-    gap: 3px;
+    gap: 1px;
   }
-  .crumb {
-    padding-left: 5px;
-    margin-left: 2px;
+  .modules button {
+    padding: 8px;
   }
-  .tbar .summaryBtn {
-    display: none;
-  }
-  .pairView {
-    flex-direction: column;
-  }
-  .crumb button {
-    font-size: 13px;
-  }
-  .crumb > button {
-    max-width: 16vw;
-  }
-  .level button {
-    padding: 6px 8px;
+  .workbody {
+    padding: 6px;
+    gap: 6px;
   }
 }
 @media (max-width: 940px) {
-  .shell:has(.topo) {
-    height: 100dvh;
-  }
-  .modules button {
-    padding: 6px;
-  }
-  .tgrid {
-    grid-template-columns: 193px minmax(0, 1fr) 236px;
-  }
-  .flowTop {
-    flex-wrap: wrap;
-  }
-  .metrics span {
-    font-size: 11px;
-  }
-  .metrics b {
+  .workbody,
+  .reviewLayout,
+  .evidence .pair {
     display: block;
   }
-  .topo .inventory,
-  .topo .facts,
-  .topo .stage {
-    padding: 11px;
+  .board {
+    height: 72vh;
   }
-}
-@media (max-width: 780px) {
-  .shell:has(.topo) {
-    height: auto;
-    min-height: 100dvh;
-  }
-  .tgrid {
-    display: flex;
-    flex-direction: column;
-  }
-  .stage,
-  .facts,
-  .inventory {
-    flex: none;
-  }
-  .inventory {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 35%;
+  .workbar {
     gap: 6px;
   }
-  .inventory label,
-  .tlist,
-  .inventory h3 {
-    grid-column: span 2;
+  .inspector,
+  .tasks {
+    margin-top: 10px;
   }
-  .tlist {
-    max-height: 145px;
+  .reviewDesk {
+    padding: 12px;
   }
-  .tbar {
-    padding: 5px;
-    gap: 3px;
+  .evidence {
+    display: block;
+  }
+  .cadBox {
+    height: 54vh;
+  }
+  .modules {
     overflow: auto;
-  }
-  .tbar button {
-    font-size: 12px;
-    padding: 7px;
-  }
-  .tbar svg {
-    display: none;
-  }
-  .modules button {
-    font-size: 12px;
   }
   .crumb {
     flex-wrap: wrap;
   }
-  .crumb > button {
-    max-width: 40vw;
-  }
-  .cadBox {
-    min-height: 390px;
-  }
-  .stage {
-    overflow: visible;
-  }
-  .stage .flowTop {
-    justify-content: center;
-  }
-  .brand {
+  .workbar .spacer {
     display: none;
   }
-  .reviewBtns button {
-    height: 37px;
-  }
-  .pairView {
-    flex-direction: column;
-  }
-  .topo {
-    overflow: visible;
-  }
-  .tbar .outline {
-    padding: 5px;
-  }
-  .stage .cadTools button {
-    padding: 6px;
-  }
-  .wire button {
-    font-size: 11px;
+  .policy,
+  .keyline {
+    gap: 6px;
   }
 }
-.overviewToggle {
-  color: #08786e;
-  font-size: 13px;
-  margin-right: auto;
-  padding: 6px;
-}
-.branches details {
-  border: 1px solid #e0e8ef;
-  background: white;
-  padding: 10px 16px;
-  border-radius: 12px;
-}
-.branches details[open] {
-  border-color: #86c2b8;
-}
-.branches summary {
-  font-size: 15px;
-}
-.branches .glyph {
-  vertical-align: middle;
-  margin: 0 5px;
-}
-.branches .chips {
-  margin: 4px 0 14px;
-}
-.branches p {
-  margin: 15px 0;
-}
-.branches .textAct {
-  margin: 4px 0 10px;
-}
-.topo .chips button[aria-pressed="true"] {
-  background: #0a8177;
-  color: white;
-}
-@media (max-width: 1150px) {
-  .flowTop {
-    flex-wrap: wrap;
-  }
-}
-
-.connection small button.seeLink {
-  display: inline;
-  padding-left: 6px;
-  font-size: 12px;
+.policy button {
   color: var(--teal);
-}
-.quality {
-  display: flex;
-  gap: 8px;
-  margin: 14px 0;
-}
-.quality span {
-  flex: 1;
-  font-size: 12px;
-  background: #f2f6f9;
-  color: #4f6377;
-  border-radius: 9px;
-  padding: 12px;
-}
-.quality b {
-  display: block;
-  margin-top: 6px;
-  font-size: 20px;
-  color: #233e52;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

@@ -413,7 +413,7 @@ def low(g, pg, feeders):
                 feeders[key] = (tag, dest, name.replace("服务器机房", ""))
 
 
-def schedules(g, tables, templates, feeders):
+def schedules(g, tables, templates, feeders, *, stop_at_cabinet=False):
     groups = defaultdict(list)
     for table in tables:
         for tag in sorted(table.find(r"\d{2}AN-\d+[AB]-\d+"), key=lambda m: m.y):
@@ -471,7 +471,7 @@ def schedules(g, tables, templates, feeders):
                 if b.text == code and a.text != key and a.text[:2] == key[:2]
                 for m in (a, b)
             )
-        if len(local) != 1 or not master:
+        if not stop_at_cabinet and (len(local) != 1 or not master):
             valid = False
             reason += "；模板归属待核"
         g.node(identity, "列头柜", dest, *refs[2:], 区域=room, 编号=code, 回路=key)
@@ -562,7 +562,7 @@ def schedules(g, tables, templates, feeders):
                 g.edge(q, target, "同列机柜去向", m, out)
 
 
-def build(meta, items):
+def build(meta, items, *, stop_at_cabinet=False):
     eligible = [
         s
         for s in meta["sheets"]
@@ -652,6 +652,7 @@ def build(meta, items):
             [pages[k] for k in ("SP-06", "SP-07") if k in pages],
             [pages[f"SP-{i:02}"] for i in range(1, 6) if f"SP-{i:02}" in pages],
             feeders,
+            stop_at_cabinet=stop_at_cabinet,
         )
         for k, pg in pages.items():
             if k.startswith("SY"):
@@ -715,3 +716,41 @@ def build(meta, items):
 def analyze(meta):
     with gzip.open(DATA / meta["key"] / "items.json.gz") as fp:
         return build(meta, json.load(fp))
+
+
+# One independently auditable feeder. Other circuits on the five sheets are
+# outside this study. In particular, the RPP stop point needs no rack template.
+CORE_KEY = "ca175d9c9e5229c50537"
+CORE_SHEETS = {"SH-01", "SL-01", "SL-02", "SC-03", "SP-06"}
+
+
+def analyze_core(meta):
+    subset = [
+        s
+        for s in meta["sheets"]
+        if s["number"][-5:] in CORE_SHEETS
+        and not s.get("excluded")
+        and s["category"] == "配电系统图"
+    ]
+    with gzip.open(DATA / meta["key"] / "items.json.gz") as fp:
+        data = build({**meta, "sheets": subset}, json.load(fp), stop_at_cabinet=True)
+
+    def inside(node):
+        key = node["id"]
+        if node["kind"] == "列头柜":
+            return node["attrs"].get("回路", "").startswith("01AN-")
+        return (
+            key in {"10kV · A", "主母线 · A", "UPS 母线 · A", "市电1A", "1GEP-2AH12",
+                    "1AH01A", "1AH02A", "1AH04A", "1AH05A", "1AH12A", "1AK-01A", "1TR-01A"}
+            or key.startswith(("01AN-", "01UPS-"))
+            or bool(re.match(r"CB-01UPS-0[1-4]A ", key))
+        )
+
+    data["nodes"] = [n for n in data["nodes"] if inside(n)]
+    ids = {n["id"] for n in data["nodes"]}
+    data["edges"] = [e for e in data["edges"] if {e["source"], e["target"]} <= ids]
+    for edge in data["edges"]:
+        if "01AN-03A" in (edge["source"], edge["target"]):
+            edge["direction"] = "forward"
+    data["boundary"] = ["1AH12A", "01AN-02A"]
+    return data

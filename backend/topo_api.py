@@ -6,7 +6,7 @@ from typing import Literal
 from functools import lru_cache
 import json
 from .store import DATA, lock, load, encode
-from .topology import analyze
+from .topology import analyze, analyze_core, CORE_KEY
 
 router = APIRouter(prefix="/api/topology")
 
@@ -143,3 +143,14 @@ def update_changes(key: str, d: Changes):
         target.write_bytes(encode(d.model_dump()))
         target.replace(target.with_suffix(".json"))
         return d
+
+
+@router.get("/{key}/core")
+def core(key: str):
+    if key != CORE_KEY:
+        raise HTTPException(404, "核心系统演示仅适用于项目 C")
+    with lock:
+        meta = project(key)
+        data = analyze_core(meta)
+        edits = changes(key)
+        return {**data, "decisions": edits["actions"], "changes": edits}

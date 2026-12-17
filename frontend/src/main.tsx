@@ -47,7 +47,7 @@ import {
 import { Drawing } from "./render";
 import { Viewer, MapView } from "./Viewer";
 import "./style.css";
-import { Topology } from "./Topology";
+import { Topology, CORE } from "./Topology";
 const statuses = ["全部状态", "待复核", "自检通过", "已放行", "已排除"];
 const kind = (s: Sheet) =>
   s.excluded ? "off" : s.approved ? "ok" : s.issues.length ? "warn" : "pass";
@@ -102,7 +102,8 @@ function App() {
     reset();
     setKey(a.key);
     choose(
-      a.sheets.find((s) => s.title.includes("10kV高压系统单线图")) ||
+      (a.key === CORE && a.sheets.find((s) => s.seq === 16)) ||
+        a.sheets.find((s) => s.title.includes("10kV高压系统单线图")) ||
         a.sheets.find((s) => s.title.includes("高压配电系统示意图")) ||
         a.sheets[0],
     );
@@ -393,22 +394,33 @@ function App() {
           </button>
         )}
       </header>
-      {topo ? (
-        <Topology
-          module={module}
-          go={setModule}
-          entry={entry}
-          key={p.key}
-          p={p}
-          drawing={data}
-          open={(o) => {
-            reset();
-            choose(o);
-            setMode("sheet");
-            setModule(0);
-          }}
-        />
-      ) : (
+      <Topology
+        module={module}
+        report={() => pop("report")}
+        reviewSheet={(s) =>
+          commit(
+            s.excluded
+              ? { ...s, excluded: false, approved: false }
+              : { ...s, approved: !s.approved },
+          )
+        }
+        switchCore={() => {
+          const x = list.find((x) => x.key === CORE);
+          if (x) open(x);
+        }}
+        go={setModule}
+        entry={entry}
+        key={p.key}
+        p={p}
+        drawing={data}
+        open={(o) => {
+          reset();
+          choose(o);
+          setMode("sheet");
+          setModule(0);
+        }}
+      />
+      {!topo && (
         <main>
           <aside className="left">
             <div className="sidehead">
@@ -750,16 +762,19 @@ function App() {
                 )}
               </section>
             </div>
-            {!editing && !s.excluded && s.category === "配电系统图" && (
+            {!editing && p.key === CORE && (
               <button
                 className="launch"
                 onClick={() => {
                   setWide(false);
-                  enter(s.id);
+                  enter([16, 21, 22, 87, 98].includes(s.seq) ? s.id : "");
                   setModule(1);
                 }}
               >
-                查看此图拓扑 <ArrowUpRight />
+                {[16, 21, 22, 87, 98].includes(s.seq)
+                  ? "查看此图拓扑"
+                  : "进入核心拓扑"}{" "}
+                <ArrowUpRight />
               </button>
             )}
             <div className="actions">

@@ -60,17 +60,21 @@ const signature = (s: Sheet) => [
   !!s.excluded,
 ];
 export async function graph(p: Project): Promise<Graph> {
-  if (!offline) return api(p);
+  if (!offline) {
+    const r = await fetch("/api/topology/" + p.key + "/core");
+    if (!r.ok) throw Error("核心图加载失败");
+    return r.json();
+  }
   const base = offline.projects.find((x) => x.key === p.key)!;
-  if (
-    JSON.stringify(base.sheets.map(signature)) !==
-    JSON.stringify(p.sheets.map(signature))
-  )
+  const snapshot = await unpack(offline.topology[p.key]);
+  const scoped = (project: Project) =>
+    project.sheets.filter((s) => snapshot.sheets.includes(s.id)).map(signature);
+  if (JSON.stringify(scoped(base)) !== JSON.stringify(scoped(p)))
     throw Error(
       "图纸范围或分类已更改。离线版仅含原始拓扑快照，请在服务版重新解析。",
     );
   return {
-    ...(await unpack(offline.topology[p.key])),
+    ...snapshot,
     decisions: JSON.parse(localStorage.getItem(storage(p)) || "{}"),
   };
 }
@@ -162,72 +166,3 @@ export function resolve(g: Graph, c: Changes) {
   return { nodes, index, edges, active, pending, missing, manual };
 }
 export type Network = ReturnType<typeof resolve>;
-export function trace(
-  net: Network,
-  start: string,
-  reverse = false,
-  policy: "design" | "possible" | "strict" = "design",
-  removed = "",
-) {
-  const next = new Map<string, string[]>();
-  function add(a: string, b: string) {
-    if (!next.has(a)) next.set(a, []);
-    next.get(a)!.push(b);
-  }
-  for (const e of net.active) {
-    const [a, b] = reverse ? [e.target, e.source] : [e.source, e.target];
-    add(a, b);
-    if (e.direction === "both") add(b, a);
-  }
-  const paths = new Map<string, string[]>();
-  const queue = [start];
-  const blocked = (id: string) => {
-    const s = net.index.get(id)?.attrs.正常状态;
-    return (
-      removed === id ||
-      (policy !== "design" &&
-        (s === "分闸" || (policy === "strict" && s === "未知")))
-    );
-  };
-  if (!blocked(start)) paths.set(start, [start]);
-  for (const id of queue) {
-    const path = paths.get(id);
-    if (!path) continue;
-    for (const k of next.get(id) || [])
-      if (!paths.has(k) && !blocked(k)) {
-        paths.set(k, [...path, k]);
-        queue.push(k);
-      }
-  }
-  return paths;
-}
-export const isSource = (n: Device) =>
-  ["市电", "柴油发电机", "柴发进线", "蓄电池", "电源"].includes(n.kind);
-export const isEnd = (n: Device) => ["末端负载", "出线去向"].includes(n.kind);
-export function supply(net: Network, removed = "", strict = false) {
-  // One multi-source traversal, including shared downstream paths only once.
-  const fed = new Set<string>();
-  const next = new Map<string, string[]>();
-  const add = (a: string, b: string) => {
-    if (!next.has(a)) next.set(a, []);
-    next.get(a)!.push(b);
-  };
-  for (const edge of net.active) {
-    add(edge.source, edge.target);
-    if (edge.direction === "both") add(edge.target, edge.source);
-  }
-  const queue = net.nodes.filter(isSource).map((n) => n.id);
-  for (const key of queue) {
-    const state = net.index.get(key)?.attrs.正常状态;
-    if (
-      fed.has(key) ||
-      key === removed ||
-      state === "分闸" ||
-      (strict && state === "未知")
-    )
-      continue;
-    fed.add(key);
-    for (const id of next.get(key) || []) if (!fed.has(id)) queue.push(id);
-  }
-  return fed;
-}

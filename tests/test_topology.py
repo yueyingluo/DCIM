@@ -15,6 +15,25 @@ class TopologyTests(unittest.TestCase):
         }
         cls.a, cls.b, cls.c = [t.analyze(cls.meta[k]) for k in "abc"]
 
+    def test_core(self):
+        core = t.analyze_core(self.meta["c"])
+        self.assertEqual(len(core["sheets"]), 5)
+        self.assertEqual(len(core["nodes"]), 85)
+        self.assertEqual(len(core["edges"]), 88)
+        self.assertEqual(
+            {e["source"] for e in core["edges"] if e["status"] == "pending"},
+            {"01AN-12A-4", "01AN-13A-4"},
+        )
+        ids = {n["id"] for n in core["nodes"]}
+        self.assertTrue(ids <= {n["id"] for n in self.c["nodes"]})
+        for obj in core["nodes"] + core["edges"]:
+            self.assertTrue(obj["refs"])
+            for ref in obj["refs"]:
+                self.assertIn(ref["seq"], (16, 21, 22, 87, 98))
+                self.assertTrue(ref["handle"])
+        for edge in core["edges"]:
+            self.assertTrue({edge["source"], edge["target"]} <= ids)
+
     def test_references(self):
         for k, d in zip("abc", [self.a, self.b, self.c]):
             sheets = {s["id"]: s["bounds"] for s in self.meta[k]["sheets"]}

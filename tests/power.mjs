@@ -1,0 +1,111 @@
+// Run with Node 24 against the exact CAD snapshot shipped in the offline build.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+import {
+  study,
+  audit,
+  run,
+  GRID,
+  GEN,
+  MAIN,
+  BUS,
+  BYPASS,
+  ups,
+  cabinet,
+  feeder,
+  load,
+} from "../frontend/src/power.ts";
+const html = readFileSync(
+  new URL("../demo/DrawingDesk.html", import.meta.url),
+  "utf8",
+);
+const payload = JSON.parse(
+  html.split("window.__offline=")[1].split(";</script>")[0],
+);
+const g = JSON.parse(
+  gunzipSync(Buffer.from(Object.values(payload.topology)[0], "base64")),
+);
+const net = {
+  ...g,
+  index: new Map(g.nodes.map((n) => [n.id, n])),
+  active: g.edges.filter((e) => e.status !== "pending"),
+  pending: g.edges.filter((e) => e.status === "pending"),
+};
+const base = run(net),
+  target = cabinet(1);
+const impact = (keys, transfer = false) => study(net, new Set(keys), transfer);
+const count = (list) => list.filter((id) => load(net.index.get(id))).length;
+const effective = (r) => (r.paths.get(target) || []).filter((p) => !p.reserve);
+assert.equal(base.limited, false);
+assert.equal(effective(base).length, 4);
+assert.equal(base.paths.get(target).filter((r) => r.reserve).length, 16);
+assert(
+  effective(base).every((p) => p.path[0] === GRID && p.path.length === 15),
+);
+assert(
+  !base.closed.has(BYPASS) &&
+    !base.closed.has("1AH12A") &&
+    !base.closed.has("1AH04A"),
+);
+assert(!run(net, new Set(), false, true).paths.has(target));
+assert(!base.paths.has(cabinet(4)) && !base.paths.has(cabinet(8)));
+assert.deepEqual(
+  audit(net, base).map((i) => i.group),
+  ["跨图拼接", "跨图拼接"],
+);
+for (const keys of [
+  [ups(1)],
+  ["01AN-04A-1"],
+  ["01AN-04A-2"],
+  [GRID],
+  ["1TR-01A"],
+  [GRID, GEN],
+]) {
+  const x = impact(keys);
+  assert.equal(count(x.reduced), 6);
+  assert.equal(count(x.lost), 0);
+  assert(!x.reduced.some((id) => x.lost.includes(id)));
+}
+assert.equal(count(impact([feeder(1), feeder(2)]).lost), 2);
+assert.equal(count(impact([1, 2, 3, 4].map(ups)).lost), 6);
+const battery = impact([GRID]);
+assert.equal(count(battery.batteryOnly), 6);
+assert(!battery.now.paths.has(MAIN));
+assert.equal(
+  count(
+    impact([
+      GRID,
+      ...net.nodes.filter((n) => n.kind === "蓄电池").map((n) => n.id),
+    ]).lost,
+  ),
+  6,
+);
+const gen = impact([GRID], true);
+assert(gen.now.switched && !gen.now.closed.has("1AH02A"));
+assert.equal(effective(gen.now).length, 4);
+assert(effective(gen.now).every((p) => p.path[0] === GEN));
+assert.equal(count(gen.reduced), 6);
+assert.equal(count(impact([GRID, "1AH04A"], true).batteryOnly), 6);
+function issues(source, target) {
+  const n = {
+    ...net,
+    active: [
+      ...net.active,
+      { source, target, id: "extra", direction: "forward" },
+    ],
+  };
+  return audit(n, run(n)).map((f) => f.title);
+}
+assert(issues(BUS, MAIN).includes("存在闭合供电环路"));
+assert(!issues(BUS, BYPASS).includes("存在闭合供电环路"));
+assert(issues(feeder(2), target).includes("多路接入缺少独立主电源"));
+assert(issues(MAIN, GRID).includes("与单向供电约束冲突"));
+const isolated = {
+  ...net,
+  active: net.active.filter((e) => e.target !== target),
+};
+assert(
+  audit(isolated, run(isolated)).some((f) => f.title === "负载无法追溯到电源"),
+);
+console.log("C 1A power scenarios passed");
