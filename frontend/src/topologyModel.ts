@@ -1,3 +1,4 @@
+import type { LocalRule, Batch } from "./reviewModel";
 import { unpack, offline, type Project, type Sheet } from "./model";
 export interface Evidence {
   sheet: string;
@@ -80,6 +81,7 @@ export async function graph(p: Project): Promise<Graph> {
   };
 }
 export interface Correction {
+  batchId?: string;
   name: string;
   kind: string;
   state: "合闸" | "分闸" | "未知" | "";
@@ -91,6 +93,8 @@ export interface Connection {
   replaces: string;
 }
 export interface Changes {
+  localRules?: LocalRule[];
+  batches?: Batch[];
   version: number;
   devices: Record<string, Correction>;
   actions: Actions;

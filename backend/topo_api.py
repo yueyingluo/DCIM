@@ -79,6 +79,7 @@ def review(key: str, d: Decision):
 
 
 class Correction(BaseModel):
+    batchId: str | None = Field(default=None, max_length=64)
     name: str = Field(max_length=160)
     kind: str = Field(min_length=1, max_length=60)
     state: Literal["合闸", "分闸", "未知", ""]
@@ -91,7 +92,25 @@ class Connection(BaseModel):
     replaces: str = ""
 
 
+class LocalRule(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    source: str = Field(min_length=1, max_length=300)
+    signature: str = Field(min_length=1, max_length=1000)
+    sheet: str = Field(max_length=100)
+    kind: str = Field(max_length=60)
+    state: Literal["合闸", "分闸", ""]
+    template: str = Field(max_length=160)
+
+
+class Batch(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    rule: str = Field(min_length=1, max_length=64)
+    targets: list[str] = Field(min_length=1, max_length=3000)
+
+
 class Changes(BaseModel):
+    localRules: list[LocalRule] = Field(default_factory=list)
+    batches: list[Batch] = Field(default_factory=list)
     revision: int
     version: int
     devices: dict[str, Correction]
@@ -123,6 +142,22 @@ def update_changes(key: str, d: Changes):
             or d.actions.keys() - links - old["actions"].keys()
         ):
             raise HTTPException(422, "对象不存在")
+        rules = {rule.id for rule in d.localRules}
+        batches = {batch.id: batch for batch in d.batches}
+        if len(rules) != len(d.localRules) or len(batches) != len(d.batches):
+            raise HTTPException(422, "重复的规则或批次标识")
+        for batch in d.batches:
+            if batch.rule not in rules or len(set(batch.targets)) != len(batch.targets):
+                raise HTTPException(422, "批次对应的规则或对象异常")
+        for ident, edit in d.devices.items():
+            if not edit.batchId:
+                continue
+            batch = batches.get(edit.batchId)
+            if not batch or ident not in batch.targets:
+                raise HTTPException(422, "修正来源与批次不符")
+            prev = old["devices"].get(ident)
+            if prev and edit.model_dump(exclude_none=True) != prev:
+                raise HTTPException(409, "该设备已有修正，无法批量覆盖")
         seen = set()
         for c in d.connections:
             if (
@@ -141,7 +176,7 @@ def update_changes(key: str, d: Changes):
             seen.add(pair)
         d.version += 1
         target = DATA / key / "corrections.part"
-        target.write_bytes(encode(d.model_dump()))
+        target.write_bytes(encode(d.model_dump(exclude_none=True)))
         target.replace(target.with_suffix(".json"))
         return d
 

@@ -190,6 +190,16 @@ export function study(
 ): Study {
   const base = run(net, new Set(), false, strict),
     now = run(net, faults, transfer, strict);
+  return { base, now, faults, ...compareRuns(net, base, net, now) };
+}
+
+// Shared comparison for a scenario and a dry run of project corrections.
+export function compareRuns(
+  previous: Network,
+  base: Run,
+  future: Network,
+  now: Run,
+) {
   const lost: string[] = [],
     reduced: string[] = [],
     batteryOnly: string[] = [];
@@ -202,16 +212,16 @@ export function study(
     if (rows.every((p) => p.battery) && old.some((p) => !p.battery))
       batteryOnly.push(id);
     // Compare identities, not a count of simple paths. Four parallel UPS units share one grid.
-    const channel = (p: Route) =>
+    const channel = (net: Network, p: Route) =>
       JSON.stringify([
         p.path[0],
         ...p.path.filter((k) => net.index.get(k)?.kind === "UPS"),
         p.edges[p.edges.length - 1],
       ]);
-    const remaining = new Set(rows.map(channel));
-    if (old.some((p) => !remaining.has(channel(p)))) reduced.push(id);
+    const remaining = new Set(rows.map((p) => channel(future, p)));
+    if (old.some((p) => !remaining.has(channel(previous, p)))) reduced.push(id);
   }
-  return { base, now, lost, reduced, batteryOnly, faults };
+  return { lost, reduced, batteryOnly };
 }
 export type Finding = {
   group: string;

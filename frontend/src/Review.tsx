@@ -3,7 +3,15 @@ import { ChevronRight, Check, ArrowUpRight, Undo2 } from "lucide-react";
 import type { Project, Sheet } from "./model";
 import { type Changes, type Network, type Link, nameOf } from "./topologyModel";
 import { normal, type Finding } from "./power";
+import { Queue, Rules } from "./ReviewTools";
+import type { LocalRule, Priority } from "./reviewModel";
 interface Props {
+  items: Priority[];
+  strict: boolean;
+  createRule: (key: string) => void;
+  preview: (r: LocalRule) => void;
+  save: (next: Changes) => void;
+  correct: (id: string) => void;
   section: number;
   choose: (i: number) => void;
   report: () => void;
@@ -21,6 +29,12 @@ interface Props {
   busy: boolean;
 }
 export function Review({
+  items,
+  strict,
+  createRule,
+  preview,
+  save,
+  correct,
   section,
   choose,
   report,
@@ -46,6 +60,7 @@ export function Review({
     click: () => void;
     extra?: () => void;
     label?: string;
+    seed?: string;
     group: number;
     resolved: boolean;
   }[] = [];
@@ -103,8 +118,11 @@ export function Review({
     if (net.index.has(k))
       rows.push({
         title: nameOf(net.index.get(k)!),
+        seed: c.devices[k].batchId ? undefined : k,
         sub:
-          "设备修正 · " +
+          (c.devices[k].batchId
+            ? "批次 " + c.devices[k].batchId + " · "
+            : "设备修正 · ") +
           k +
           " · " +
           c.devices[k].kind +
@@ -165,9 +183,19 @@ export function Review({
         action: "核对常态",
         click: () => pick(n.id),
       });
-  const groups = ["图纸整理", "连接与拼接", "供电逻辑", "人工修正", "未知常态"];
+  const groups = [
+    "图纸整理",
+    "连接与拼接",
+    "供电逻辑",
+    "人工修正",
+    "未知常态",
+    "优先审阅",
+    "项目规则",
+  ];
+  const order = net.nodes.length ? [5, 0, 1, 2, 4, 3, 6] : [0];
+  const current = order.includes(section) ? section : 0;
   const chosen = rows
-    .filter((r) => r.group === section && (section > 1 || r.resolved === done))
+    .filter((r) => r.group === current && (current > 1 || r.resolved === done))
     .filter((r) =>
       (r.title + r.sub).toLowerCase().includes(q.trim().toLowerCase()),
     );
@@ -181,22 +209,25 @@ export function Review({
       </div>
       <div className="reviewLayout">
         <div className="categories">
-          {groups.map((label, i) => (
+          {order.map((i) => (
             <button
-              key={label}
-              aria-pressed={section === i}
+              key={i}
+              aria-pressed={current === i}
               onClick={() => {
                 choose(i);
                 search("");
                 history(false);
               }}
             >
-              {label}
+              {groups[i]}
               <span>
-                {
-                  rows.filter((r) => r.group === i && (i > 1 || !r.resolved))
-                    .length
-                }
+                {i === 5
+                  ? items.length
+                  : i === 6
+                    ? c.localRules?.length || 0
+                    : rows.filter(
+                        (r) => r.group === i && (i > 1 || !r.resolved),
+                      ).length}
               </span>
             </button>
           ))}
@@ -205,61 +236,77 @@ export function Review({
             张核心图。故障模拟不更改设计记录。
           </small>
         </div>
-        <div className="tasks">
-          <div className="taskbar">
-            <strong>{groups[section]}</strong>
-            {section <= 1 && (
-              <div className="seg">
-                <button aria-pressed={!done} onClick={() => history(false)}>
-                  待处理
+        {current === 5 ? (
+          <Queue
+            items={items}
+            net={net}
+            strict={strict}
+            pick={pick}
+            inspect={inspect}
+            edit={correct}
+          />
+        ) : current === 6 ? (
+          <Rules c={c} preview={preview} save={save} busy={busy} />
+        ) : (
+          <div className="tasks">
+            <div className="taskbar">
+              <strong>{groups[current]}</strong>
+              {current <= 1 && (
+                <div className="seg">
+                  <button aria-pressed={!done} onClick={() => history(false)}>
+                    待处理
+                  </button>
+                  <button aria-pressed={done} onClick={() => history(true)}>
+                    {current === 0 ? "已处理" : "已采用"}
+                  </button>
+                </div>
+              )}
+              <input
+                placeholder="搜索图号、问题或设备"
+                value={q}
+                onChange={(e) => search(e.target.value)}
+              />
+            </div>
+            <p>
+              {
+                [
+                  "有拆分风险的图纸请先查看原图。可在图纸整理中改框、分类或撤销放行。",
+                  "未确认的候选不会进入供电计算。",
+                  "按设计工况检查电源可达性、闭环和多路供电。",
+                  "这里列出当前生效的设备与连接修正。图纸放行见图纸整理。",
+                  "图纸未给出明确常态，请对照原图后在设备详情中修正。",
+                ][current]
+              }
+            </p>
+            {chosen.map((r, i) => (
+              <div className="task" key={i}>
+                <div>
+                  <strong>{r.title}</strong>
+                  <small>{r.sub}</small>
+                </div>
+                {r.seed && (
+                  <button onClick={() => createRule(r.seed!)}>提炼规则</button>
+                )}
+                {r.extra && (
+                  <button disabled={busy} onClick={r.extra}>
+                    {r.label === "放行" ? <Check /> : <Undo2 />}
+                    {r.label}
+                  </button>
+                )}
+                <button onClick={r.click}>
+                  {r.action}
+                  <ChevronRight />
                 </button>
-                <button aria-pressed={done} onClick={() => history(true)}>
-                  {section === 0 ? "已处理" : "已采用"}
-                </button>
+              </div>
+            ))}
+            {!chosen.length && (
+              <div className="clear">
+                <Check />
+                {q ? "没有匹配项" : "此分组暂无记录"}
               </div>
             )}
-            <input
-              placeholder="搜索图号、问题或设备"
-              value={q}
-              onChange={(e) => search(e.target.value)}
-            />
           </div>
-          <p>
-            {
-              [
-                "有拆分风险的图纸请先查看原图。可在图纸整理中改框、分类或撤销放行。",
-                "未确认的候选不会进入供电计算。",
-                "按设计工况检查电源可达性、闭环和多路供电。",
-                "这里列出当前生效的设备与连接修正。图纸放行见图纸整理。",
-                "图纸未给出明确常态，请对照原图后在设备详情中修正。",
-              ][section]
-            }
-          </p>
-          {chosen.map((r, i) => (
-            <div className="task" key={i}>
-              <div>
-                <strong>{r.title}</strong>
-                <small>{r.sub}</small>
-              </div>
-              {r.extra && (
-                <button disabled={busy} onClick={r.extra}>
-                  {r.label === "放行" ? <Check /> : <Undo2 />}
-                  {r.label}
-                </button>
-              )}
-              <button onClick={r.click}>
-                {r.action}
-                <ChevronRight />
-              </button>
-            </div>
-          ))}
-          {!chosen.length && (
-            <div className="clear">
-              <Check />
-              {q ? "没有匹配项" : "此分组暂无记录"}
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );

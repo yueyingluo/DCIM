@@ -590,3 +590,238 @@
 .evidence .pair {
   min-height: 270px;
 }
+.scoreBand,
+.ruleNotice,
+.priorityRow,
+.ruleCriteria,
+.forecast,
+.batch {
+  border-radius: 12px;
+}
+.scoreBand,
+.ruleNotice,
+.rowBtns,
+.diffTable label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scoreBand {
+  padding: 19px 24px;
+  justify-content: space-between;
+  color: #fff;
+  background: linear-gradient(115deg, #143c4b, #116c64);
+}
+.scoreBand h2 {
+  font-size: 22px;
+  margin: 4px 0;
+}
+.scoreBand small,
+.scoreBand span {
+  color: #c3e6e0;
+}
+.meter,
+.meter b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.meter {
+  height: 83px;
+  width: 83px;
+  flex: none;
+}
+.meter b {
+  height: 70px;
+  width: 70px;
+  background: #175f5c;
+  font-size: 18px;
+}
+.measure {
+  font-size: 12px;
+  color: #617487;
+  margin: 5px 0 12px;
+}
+.measure summary,
+.ruleBook summary {
+  color: var(--teal);
+}
+.priority .taskbar {
+  justify-content: space-between;
+  margin: 10px 0 15px;
+}
+.priority select,
+.ruleCriteria select,
+.ruleCriteria input:not([type="checkbox"]) {
+  background: white;
+  border: 1px solid #d7e1e7;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.priorityRow {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 154px 150px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 4px;
+  border-top: 1px solid #e5edf0;
+  border-radius: 0;
+  position: relative;
+}
+.priorityRow > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: #eff3f6;
+  border-radius: 8px;
+  color: #617487;
+  font-weight: 650;
+}
+.priorityRow > span.lead {
+  color: #08665f;
+  background: #daf3ea;
+}
+.priorityRow small {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 4px;
+}
+.priorityRow summary {
+  color: #3d5770;
+  font-variant-numeric: tabular-nums;
+}
+.priorityRow details[open] {
+  grid-column: 2/-1;
+  grid-row: 2;
+}
+.priorityRow .rowBtns {
+  grid-column: 4;
+  justify-content: end;
+  gap: 1px;
+}
+.rowBtns button,
+.ruleBook button,
+.ruleNotice button,
+.priorityRow .chipList button {
+  color: var(--teal);
+}
+.rowBtns button:last-child {
+  background: #eff8f6;
+}
+.ruleNotice {
+  margin: 10px auto 0;
+  padding: 7px 14px;
+  background: #e1f6ee;
+  color: #10685e;
+  max-width: 98%;
+  flex-wrap: wrap;
+}
+.rulePreview {
+  width: min(800px, 94vw);
+  max-height: 92dvh;
+}
+.rulePreview .sideRow {
+  margin-top: 18px;
+}
+.rulePreview .primary,
+.rulePreview .outline,
+.ruleBook .outline {
+  padding: 9px 15px;
+}
+.ruleCriteria,
+.forecast,
+.batch {
+  padding: 13px 16px;
+  background: #f2f7f9;
+}
+.ruleCriteria .chipList {
+  gap: 20px;
+}
+.diffTable {
+  max-height: 32vh;
+  overflow: auto;
+  margin: 10px 0;
+}
+.diffTable label {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.diffTable span {
+  flex: 1;
+  min-width: 160px;
+}
+.diffTable del {
+  color: var(--muted);
+}
+.diffTable strong {
+  color: var(--teal);
+}
+.ruleEntry {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+}
+.ruleEntry .sideRow > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.batch {
+  margin-top: 10px;
+}
+@media (max-width: 1120px) {
+  .priorityRow {
+    grid-template-columns: 30px 1fr 145px;
+  }
+  .priorityRow details {
+    grid-row: 2;
+    grid-column: 2/-1;
+  }
+  .priorityRow .rowBtns {
+    grid-column: 3;
+  }
+  .categories {
+    max-height: 100%;
+  }
+  .reviewDesk {
+    padding: 14px;
+  }
+}
+@media (max-width: 940px) {
+  .reviewDesk .categories {
+    display: flex;
+    overflow: auto;
+  }
+  .reviewDesk .categories small {
+    display: none;
+  }
+  .reviewDesk .categories button {
+    width: auto;
+  }
+}
+@media (max-width: 600px) {
+  .priorityRow {
+    grid-template-columns: 30px 1fr;
+  }
+  .priorityRow .rowBtns {
+    grid-column: 2;
+  }
+  .scoreBand {
+    padding: 14px;
+  }
+  .meter {
+    display: none;
+  }
+  .scoreBand h2 {
+    font-size: 18px;
+  }
+}
+.forecastStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.forecast summary {
+  color: #985000;
+}

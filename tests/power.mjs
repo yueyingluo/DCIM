@@ -109,3 +109,58 @@ assert(
   audit(isolated, run(isolated)).some((f) => f.title === "负载无法追溯到电源"),
 );
 console.log("C 1A power scenarios passed");
+
+import {
+  prioritize,
+  coverage,
+  derive,
+  candidates,
+  commitRule,
+  undoBatch,
+} from "../frontend/src/reviewModel.ts";
+
+const queue = prioritize(net, base, audit(net, base));
+assert.equal(queue.length, 46);
+assert.deepEqual(coverage(net, queue), {
+  count: 6,
+  total: 8,
+  percent: 75,
+  top: 3,
+  devices: 28,
+});
+for (const e of net.pending) {
+  assert.deepEqual(queue.find((q) => q.edge?.id === e.id).loads, [e.target]);
+  assert.ok(!queue[0].loads.includes(e.target));
+}
+const seed = net.index.get("01AN-04A-1");
+const single = { name: "", kind: seed.kind, state: "分闸" };
+const edits = {
+  version: 1,
+  devices: { [seed.id]: single },
+  connections: [],
+  actions: {},
+};
+const rule = derive(seed, edits);
+const preview = candidates(g, edits, rule);
+assert.equal(preview.matches.length, 3);
+assert.equal(
+  candidates(g, edits, { ...rule, sheet: seed.refs[0].sheet }).matches.length,
+  0,
+);
+assert.ok(candidates(g, edits, { ...rule, template: "固定名称" }).invalid);
+const names = candidates(g, edits, { ...rule, template: "进线 {编号}" });
+assert.ok(
+  names.matches.every(({ node, change }) => change.name === "进线 " + node.id),
+);
+const ids = preview.matches.map((m) => m.node.id);
+const batch = commitRule(g, edits, rule, new Set(ids.slice(0, 2)));
+assert.deepEqual(Object.keys(edits.devices), [seed.id]);
+assert.equal(candidates(g, batch, rule).protectedCount, 2);
+batch.devices[ids[0]] = { ...single, state: "合闸" };
+const restored = undoBatch(batch, batch.batches[0]);
+assert.deepEqual(restored.devices, {
+  [seed.id]: single,
+  [ids[0]]: batch.devices[ids[0]],
+});
+assert.equal(candidates(g, restored, rule).matches.length, 2);
+console.log("Review queue and project rules passed");

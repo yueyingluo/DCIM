@@ -20,6 +20,8 @@ import { Source } from "./Source";
 import { Inspector } from "./Inspector";
 import { Review } from "./Review";
 import { audit, study, GRID, cabinet, normal } from "./power";
+import { derive, prioritize, type LocalRule } from "./reviewModel";
+import { RulePreview } from "./ReviewTools";
 import "./topology.css";
 export const CORE = "ca175d9c9e5229c50537";
 const empty: Graph = {
@@ -75,7 +77,9 @@ export function Topology({
     [transfer, auto] = useState(false),
     [route, focus] = useState(-1),
     [analysis, setAnalysis] = useState(false);
-  const [section, choose] = useState(p.key === CORE ? 1 : 0);
+  const [section, choose] = useState(p.key === CORE ? 5 : 0);
+  const [rule, preview] = useState<LocalRule>();
+  const [seed, suggest] = useState("");
   const core = p.key === CORE;
   const leftCapture = useRef<Capture | null>(null),
     rightCapture = useRef<Capture | null>(null);
@@ -108,6 +112,8 @@ export function Topology({
   }, [p]);
   useEffect(() => {
     if (module === 0) {
+      suggest("");
+      preview(undefined);
       setAnalysis(false);
       locate(undefined);
       inspect(undefined);
@@ -135,6 +141,10 @@ export function Topology({
     [net, analysis, faults, canTransfer, transfer, strict],
   );
   const issues = useMemo(() => audit(net, result.base), [net, result]);
+  const queue = useMemo(
+    () => prioritize(net, result.base, issues),
+    [net, result.base, issues],
+  );
   const sheets = p.sheets.filter((s) => g.sheets.includes(s.id));
   const seq = sheets.find((s) => s.id === entry)?.seq || 98;
   const initialId =
@@ -148,12 +158,26 @@ export function Topology({
     )[seq] || cabinet(1);
   const n = net.index.get(id) || net.index.get(initialId) || net.nodes[0];
   if (module === 0) return null;
+  function createRule(key: string) {
+    const source = g.nodes.find((x) => x.id === key);
+    if (source && c.devices[key]) {
+      error("");
+      preview(derive(source, c));
+    }
+  }
   const apply = async (next: Changes) => {
     if (busy) return;
     saving(true);
     error("");
     try {
       update(await saveChanges(p, next));
+      suggest(form?.type === "edit" ? n.id : "");
+      if (form?.type === "edit") locate(undefined);
+      if (rule) {
+        preview(undefined);
+        choose(6);
+        go(2);
+      }
       edit(undefined);
       inspect(undefined);
       focus(-1);
@@ -247,6 +271,9 @@ export function Topology({
       strict,
       transfer: analysis && transfer,
       changesVersion: c.version,
+      priority: queue,
+      localRules: c.localRules,
+      batches: c.batches,
       rules: g.rules,
       modes: g.modes,
       excluded: net.edges.filter((e) => c.actions[e.id] === "reject"),
@@ -297,9 +324,31 @@ export function Topology({
   return (
     <div className="powerDesk">
       {(problem || err) && <div className="alertBox">{problem || err}</div>}
+      {seed && c.devices[seed] && !rule && (
+        <div className="ruleNotice" role="status">
+          <strong>已保存 {seed} 的修正</strong>
+          <button onClick={() => createRule(seed)}>
+            提炼规则 <ArrowRight />
+          </button>
+          <button aria-label="忽略提示" onClick={() => suggest("")}>
+            <X />
+          </button>
+        </div>
+      )}
       {module === 2 ? (
         <Review
           section={section}
+          items={queue}
+          strict={strict}
+          createRule={createRule}
+          preview={preview}
+          save={apply}
+          correct={(key) => {
+            select(key);
+            focus(-1);
+            error("");
+            edit({ type: "edit" });
+          }}
           choose={choose}
           report={report}
           p={p}
@@ -378,11 +427,11 @@ export function Topology({
             <button
               className="queueBtn"
               onClick={() => {
-                choose(issues.some((f) => f.group !== "供电逻辑") ? 1 : 2);
+                choose(5);
                 go(2);
               }}
             >
-              {issues.length} 项待核对 <ArrowRight />
+              优先审阅 · {queue.length} <ArrowRight />
             </button>
             <button title="导出分析及图元依据" onClick={snapshot}>
               <Download />
@@ -559,6 +608,18 @@ export function Topology({
             </div>
           </article>
         </div>
+      )}
+      {rule && (
+        <RulePreview
+          rule={rule}
+          graph={g}
+          c={c}
+          busy={busy}
+          error={err}
+          close={() => preview(undefined)}
+          save={apply}
+          strict={strict}
+        />
       )}
       {form && n && (
         <Editor
