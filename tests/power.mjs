@@ -29,6 +29,19 @@ const g = JSON.parse(
     ),
   ),
 );
+// The frozen demo predates explicit transfer permissions. Read the 1A
+// operating table for this fixture only, keeping the runtime policy strict.
+const backup = g.nodes.find((n) => n.attrs.用途 === "柴发电源进线");
+if (
+  !("失电切换" in backup.attrs) &&
+  g.modes.some(
+    (m) =>
+      m.label.endsWith("失电") &&
+      m.states.slice(0, 3).join() === "分闸,合闸,分闸",
+  )
+) {
+  backup.attrs.失电切换 = "允许";
+}
 const net = {
   ...g,
   index: new Map(g.nodes.map((n) => [n.id, n])),

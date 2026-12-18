@@ -4,7 +4,7 @@
 
 [![图屿 30 秒完整演示 · 点击查看有声版 · 从 CAD 拆图到检修推演与优先审阅](video/preview.webp)](video/Tuyu.mp4)
 
-**[观看演示短片](video/Tuyu.mp4)**　·　**[下载离线 demo](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)**　·　**[阅读产品方案](docs/DCIM-PRD.pdf)**
+**[观看演示短片](video/Tuyu.mp4)**　·　**[下载离线 demo](demo/DrawingDesk.html)**　·　**[阅读产品方案](docs/DCIM-PRD.pdf)**
 
 三套真实图纸拆出 **114 张候选**。项目 C 的 1A 支路用 5 张图建立确定性图谱，85 个节点和 88 条候选连接均可回查原图句柄，**证据覆盖率 100%**。两处跨页冲突标黄隔离，44 个开关常态列为待核。
 
