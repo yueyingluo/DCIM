@@ -16,7 +16,7 @@ npm run render
 npm run export
 ```
 
-`npm run studio` 打开逐帧预览。运行 `npm run render -- 225 368 561` 将指定帧导出到 `out/`。完整渲染生成 `out/master.mp4`，导出脚本生成带立体声的 H.264 成片和适合 README 的循环精选片段。
+`npm run studio` 打开逐帧预览。运行 `npm run render -- 225 368 561` 将指定帧导出到 `out/`。完整渲染生成 `out/master.mp4`，导出脚本生成带立体声的 H.264 成片和适合 README 的完整 30 秒循环动画。
 
 ## 镜头与声音
 

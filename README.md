@@ -1,10 +1,10 @@
 # 图屿｜数据中心配电拓扑工作台
 
-**停一台 UPS，哪些柜还在供电？** 图屿把 CAD 图纸连成可追溯的供电路径，让工程师看清检修影响，直达原图核对依据。
+**工业配电 AI 落地的关键，在于同时赢得「工程可信度」与「低人工复核成本」。 图屿将 CAD 配电图纸转化为一套 确定性图谱 + 冲突显性隔离 + 影响面优先 的人机协同工作台，让工程师看清检修影响，直达原图核对依据。**
 
-[![图屿产品短片 · 从 CAD 拆图到检修推演与优先审阅](video/preview.webp)](video/Tuyu.mp4)
+[![图屿 30 秒完整演示 · 点击查看有声版 · 从 CAD 拆图到检修推演与优先审阅](video/preview.webp)](video/Tuyu.mp4)
 
-**[▶ 30 秒有声短片](video/Tuyu.mp4)**　·　**[下载离线演示](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)**　·　[三页产品设计](docs/DCIM-PRD.pdf)　·　[在线阅读](docs/DCIM-PRD.md)　·　[架构与复现](docs/architecture.md)
+**[观看演示短片](video/Tuyu.mp4)**　·　**[下载离线 demo](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)**　·　**[阅读产品方案](docs/DCIM-PRD.pdf)**
 
 三套真实图纸拆出 **114 张候选**。项目 C 的 1A 支路用 5 张图建立确定性图谱，85 个节点和 88 条候选连接均可回查原图句柄，**证据覆盖率 100%**。两处跨页冲突标黄隔离，44 个开关常态列为待核。
 
