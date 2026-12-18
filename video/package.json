@@ -1,0 +1,25 @@
+{
+  "name": "tuyu-launch",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550",
+    "typescript": "7.1.2"
+  },
+  "scripts": {
+    "prepare-assets": "node score.mjs",
+    "studio": "npm run prepare-assets && remotion studio src/index.tsx",
+    "check": "tsc",
+    "render": "npm run prepare-assets && node render.mjs",
+    "export": "bash export.sh"
+  }
+}
