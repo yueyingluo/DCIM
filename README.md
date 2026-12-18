@@ -1,16 +1,20 @@
-# 图屿 · 数据中心配电拓扑工作台
+# 图屿｜数据中心配电检修，先核对哪条路径？
 
-从 DWG / DXF 追到列头柜，检修前看清**谁会停电、谁失去冗余、判断依据在哪张图**。
+**从 CAD 原图追到停电影响，图屿把 46 项疑点按影响面排序，前 3 项覆盖项目 C 核心支路 75% 的末端。**
 
-**[下载离线演示](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)**　·　[三页 PRD](docs/DCIM-PRD.pdf)　·　[在线阅读](docs/DCIM-PRD.md)　·　[架构与复现](docs/architecture.md)
+**[下载离线演示](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)**　·　[三页产品设计](docs/DCIM-PRD.pdf)　·　[在线阅读](docs/DCIM-PRD.md)　·　[架构与复现](docs/architecture.md)
 
-3 套真实图纸拆出 **114 张候选**。项目 C 的 1A 支路用 **5 张图**串起市电、柴发、UPS 和列头柜。按影响面（Blast Radius）优先审阅，疑点可调用局部视觉模型（VLM）辅助核对，单次修正可提炼为项目规则，预览后批量应用。
+假设 1% 的连接发生静默错连，工程师可能要复查 100% 的连接。图屿用可回查的原图证据建立工程信任，把人工时间优先留给影响最多末端的判断。
 
-| ① 图纸整理 · C 项目 63 张候选 | ② 供电追踪 · 4 条路径共用一路市电 |
+| ① 选图｜63 张候选，筛出 51 张系统图 | ② 溯源｜4 条路径，共用一路市电 |
 |:---|:---|
 | ![拆分清单、第 16 张原图与 44 项目录差异](docs/screenshots/01-sheets-overview.png) | ![RPPA-01A 的四条路径和首条路径的 15 个节点](docs/screenshots/02-topology-trace.png) |
-| **③ 单台 UPS 停运 · 0 柜停电，6 柜失去冗余** | **④ 优先审阅 · 前 3 项覆盖 75% 的末端** |
+| **③ 停一台 UPS｜0 柜停电，6 柜失去冗余** | **④ 复核｜46 项待核，先看影响最大的 3 项** |
 | ![停运设备、失去冗余的供电支路和受影响柜清单](docs/screenshots/03-fault-simulation.png) | ![46 项待核事项按下游影响范围排序](docs/screenshots/04-review-rules.png) |
+
+三套真实图纸拆出 **114 张候选**。项目 C 的 1A 支路用 5 张图建立确定性图谱，85 个节点和 88 条候选连接均可回查原图句柄，**证据覆盖率 100%**。两处跨页冲突标黄隔离，44 个开关常态列为待核。
+
+影响面排序（Blast Radius）和项目规则预览均在本地完成。一次修正可复用于同类设备，确认前先看供电变化。服务版按需调用局部视觉模型，**默认外部 API 费 0 元**。
 
 ## 免安装体验
 
