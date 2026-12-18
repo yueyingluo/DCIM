@@ -123,7 +123,8 @@ export async function saveChanges(p: Project, c: Changes): Promise<Changes> {
   localStorage.setItem(key, JSON.stringify(next));
   return next;
 }
-export const nameOf = (n: Device) => n.attrs.人工名称 || n.id;
+export const nameOf = (n: Device) =>
+  n.attrs.人工名称 || (n.attrs.识别 && n.attrs.编号) || n.id;
 export const brief = (n: Device) =>
   nameOf(n).split(" / ").slice(-2).join(" / ");
 export function resolve(g: Graph, c: Changes) {

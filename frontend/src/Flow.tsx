@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import {
   BatteryCharging,
   CircuitBoard,
@@ -12,86 +12,23 @@ import {
   Maximize2,
 } from "lucide-react";
 import { type Network, nameOf } from "./topologyModel";
-import {
-  GRID,
-  GEN,
-  HIGH,
-  MAIN,
-  BUS,
-  BYPASS,
-  cabinet,
-  feeder,
-  ups,
-  type Study,
-  type Route,
-} from "./power";
-type Spot = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  bar?: boolean;
-  label?: string;
+import { type Study, type Route } from "./power";
+import { regions, branchLayout, type Spot } from "./branchLayout";
+// Preserve the differentiating circuit suffix in long CAD tags.
+const fit = (label: string, units: number) => {
+  const chars = [...label];
+  const size = (c: string) =>
+    c.charCodeAt(0) > 255 ? 1 : /[MW]/.test(c) ? 0.9 : 0.65;
+  if (chars.reduce((sum, c) => sum + size(c), 0) <= units) return label;
+  let tail = "",
+    used = 1;
+  for (const c of chars.reverse()) {
+    if (used + size(c) > units) break;
+    used += size(c);
+    tail = c + tail;
+  }
+  return "…" + tail;
 };
-function layout(full: boolean) {
-  const spots = new Map<string, Spot>();
-  const put = (
-    key: string,
-    x: number,
-    y: number,
-    w = 152,
-    h = 48,
-    label?: string,
-    bar = false,
-  ) => spots.set(key, { x, y, w, h, label, bar });
-  put(GRID, 310, 44, 186, 52, "市电 1A");
-  put(GEN, 680, 44, 186, 52, "柴发备用");
-  if (full) {
-    put("1AH01A", 310, 119, 138, 32);
-    put("1AH02A", 310, 177, 138, 32);
-    put("1AH04A", 680, 177, 138, 32);
-  }
-  const hv = full ? 234 : 117;
-  put(HIGH, 495, hv, 456, 24, "10 kV  ·  A 段", true);
-  put("1AH12A", 836, hv, 132, 32, "母联 · A");
-  if (full) {
-    put("1AH05A", 495, hv + 54, 134, 32);
-    put("1AK-01A", 495, hv + 110, 134, 32);
-  }
-  const tx = hv + (full ? 177 : 67);
-  put("1TR-01A", 495, tx, 192, 52, "1TR-01A");
-  if (full) put("01AN-01A", 495, tx + 72, 146, 32);
-  const lv = tx + (full ? 133 : 68);
-  put(MAIN, 489, lv, 830, 24, "0.4 kV  ·  主母线", true);
-  put("01AN-02A", 885, lv - 57, 136, 31, "低压母联");
-  const row = lv + (full ? 127 : 79);
-  for (let i = 1; i <= 4; i++) {
-    const x = 126 + (i - 1) * 208,
-      tag = "01AN-" + String(i * 2 + 2).padStart(2, "0") + "A-";
-    if (full) {
-      put(tag + 1, x, lv + 54, 143, 32);
-      put(tag + 2, x, row + 113, 143, 32);
-    }
-    put(ups(i), x, row, 165, 54);
-    put(
-      "CB-" + ups(i) + " / 总开关",
-      x - 23,
-      row + 58,
-      119,
-      26,
-      "电池柜 0" + i,
-    );
-  }
-  put(BYPASS, 926, row, 112, 39, "维护旁路");
-  const bottom = row + (full ? 175 : 107);
-  put(BUS, 492, bottom, 886, 24, "UPS 输出母线", true);
-  for (let i = 1; i <= 8; i++) {
-    const x = 72 + (i - 1) * 122;
-    put(feeder(i), x, bottom + 58, 109, 31, feeder(i).replace("01AN-", ""));
-    put(cabinet(i), x, bottom + 128, 113, 57, "RPPA-0" + i + "A");
-  }
-  return { spots, height: bottom + 175 };
-}
 export function BranchMap({
   net,
   selected,
@@ -108,11 +45,32 @@ export function BranchMap({
   const [full, show] = useState(false),
     [zoom, scale] = useState(1);
 
+  const [all, overview] = useState(false);
+  const [fitAll, fitWindow] = useState(false);
+  const parts = useMemo(() => regions(net), [net]);
+  const part = all ? undefined : parts.find((p) => p.has(selected));
+  const { spots, lines, width, height, counts } = useMemo(
+    () =>
+      branchLayout(
+        !part || parts.length === 1
+          ? net
+          : {
+              ...net,
+              nodes: net.nodes.filter((n) => part.has(n.id)),
+              active: net.active.filter((e) => part.has(e.source)),
+              pending: net.pending.filter((e) => part.has(e.source)),
+            },
+        full,
+      ),
+    [net, full, part, parts],
+  );
+  const target = useRef<SVGGElement>(null);
   useEffect(() => {
-    if (!layout(false).spots.has(selected) && layout(true).spots.has(selected))
-      show(true);
+    if (!spots.has(selected)) show(true);
   }, [selected]);
-  const { spots, height } = layout(full);
+  useEffect(() => {
+    target.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [selected, spots]);
   const { now, faults, lost, reduced } = result;
   const paths = focus
     ? [focus]
@@ -121,38 +79,6 @@ export function BranchMap({
     travel = new Set(paths.flatMap((p) => p.path));
   const bad = new Set(lost),
     less = new Set(reduced);
-  const visible = new Set([...spots.keys()].filter((k) => net.index.has(k)));
-  const lines: {
-    a: string;
-    b: string;
-    ids: string[];
-    mid: string[];
-    pending: boolean;
-  }[] = [];
-  function walk(
-    a: string,
-    k: string,
-    ids: string[],
-    mid: string[],
-    pending: boolean,
-  ) {
-    for (const e of [...net.active, ...net.pending]) {
-      if (e.source !== k || ids.includes(e.id)) continue;
-      const next = e.target,
-        unresolved = pending || net.pending.includes(e);
-      if (visible.has(next))
-        lines.push({
-          a,
-          b: next,
-          ids: [...ids, e.id],
-          mid,
-          pending: unresolved,
-        });
-      else if (!mid.includes(next) && mid.length < 6)
-        walk(a, next, [...ids, e.id], [...mid, next], unresolved);
-    }
-  }
-  for (const key of visible) walk(key, key, [], [], false);
   const ink = (k: string) =>
     faults.has(k) || bad.has(k)
       ? "#bf4244"
@@ -162,35 +88,10 @@ export function BranchMap({
           ? "#007f74"
           : "#506780";
   function wire(line: (typeof lines)[number], i: number) {
-    const a = spots.get(line.a)!,
-      b = spots.get(line.b)!;
-    let x = a.bar
-      ? Math.max(a.x - a.w / 2 + 10, Math.min(b.x, a.x + a.w / 2 - 10))
-      : a.x;
-    let u = b.bar
-      ? Math.min(b.x + b.w / 2 - 8, Math.max(x, b.x - b.w / 2 + 8))
-      : b.x;
-    const sign = b.y > a.y ? 1 : -1;
-    let y = a.y + (sign * a.h) / 2,
-      v = b.y - (sign * b.h) / 2;
-    let d = "M" + x + " " + y + " V" + (y + v) / 2 + " H" + u + " V" + v;
-    if (a.y === b.y)
-      d = "M" + (a.x + a.w / 2) + " " + a.y + " H" + (b.x - b.w / 2);
-    if (line.a.startsWith("CB-"))
-      d =
-        "M" +
-        (a.x - a.w / 2) +
-        " " +
-        a.y +
-        " h-9 V" +
-        b.y +
-        " H" +
-        (b.x - b.w / 2);
-    if (line.a.startsWith("01UPS-") && b.y > a.y) {
-      x = a.x + 58;
-      d =
-        "M" + x + " " + y + " V" + (v - 13) + " H" + (b.bar ? x : u) + " V" + v;
-    }
+    const d = line.points
+      .map(({ x, y }, i) => (i ? "L" : "M") + x + " " + y)
+      .join(" ");
+    const { x, y } = line.points[Math.floor(line.points.length / 2)];
     const hot = line.ids.some((id) => lit.has(id)),
       interrupted = [line.a, ...line.mid, line.b].some(
         (k) => !now.closed.has(k),
@@ -224,7 +125,7 @@ export function BranchMap({
             }}
           >
             <title>{line.mid.join(" → ")}</title>
-            <circle cx={x} cy={(v + y) / 2} r={7} stroke={color} fill="white" />
+            <circle cx={x} cy={y} r={7} stroke={color} fill="white" />
             <path
               stroke={color}
               strokeWidth={2.4}
@@ -232,7 +133,7 @@ export function BranchMap({
                 "M" +
                 (x - 4) +
                 " " +
-                ((v + y) / 2 + 4) +
+                (y + 4) +
                 " l" +
                 (interrupted ? "10 -2" : "8 -8")
               }
@@ -245,10 +146,7 @@ export function BranchMap({
   function tile(id: string, s: Spot) {
     const n = net.index.get(id);
     if (!n) return null;
-    const chosen =
-      selected === id ||
-      (selected.startsWith("CB-") &&
-        selected.split(" / ")[0] === id.split(" / ")[0]);
+    const chosen = selected === id;
     const unresolved = net.pending.some((e) => e.target === id);
     const offline = !now.paths.has(id);
     const color = unresolved ? "#ab6815" : ink(id);
@@ -264,15 +162,15 @@ export function BranchMap({
     const label = n.attrs.人工名称 || s.label || id;
     const { x, y, w, h } = s;
     const Icon =
-      id === GRID
+      n.kind === "市电"
         ? UtilityPole
-        : id === GEN
+        : ["柴发进线", "柴油发电机"].includes(n.kind)
           ? Factory
           : n.kind === "UPS"
             ? Zap
             : n.kind === "列头柜"
               ? Server
-              : id.startsWith("CB-")
+              : n.kind === "蓄电池"
                 ? BatteryCharging
                 : n.kind === "变压器"
                   ? CircuitBoard
@@ -288,15 +186,17 @@ export function BranchMap({
             ? "电池维持"
             : less.has(id)
               ? "冗余下降"
-              : id === GEN
-                ? now.closed.has("1AH04A")
+              : ["柴发进线", "柴油发电机"].includes(n.kind)
+                ? net.active.some(
+                    (e) => e.source === id && now.closed.has(e.target),
+                  )
                   ? "应急投入"
                   : "进线分闸"
                 : offline
                   ? "无有效路径"
-                  : n.attrs.容量 ||
-                    n.attrs.电压 ||
-                    (n.kind === "变压器" ? "变压器" : "列头柜");
+                  : counts.has(id)
+                    ? counts.get(id) + " 组电池"
+                    : n.attrs.容量 || n.attrs.电压 || n.kind;
     const tiny = h < 44,
       bar = s.bar;
     const stroke = chosen
@@ -309,6 +209,7 @@ export function BranchMap({
     return (
       <g
         key={id}
+        ref={chosen ? target : undefined}
         className="mapTarget"
         role="button"
         tabIndex={0}
@@ -359,7 +260,7 @@ export function BranchMap({
           fontWeight="650"
           fill={bar ? "white" : color}
         >
-          {label.length > (bar ? 40 : 15) ? label.slice(0, 13) + "…" : label}
+          {fit(label, bar ? 15 : tiny ? 7 : w < 140 ? 5.9 : 7.6)}
         </text>
         {!tiny && (
           <text
@@ -369,7 +270,7 @@ export function BranchMap({
             textAnchor="middle"
             fill={offline || unresolved || less.has(id) ? color : "#677d8c"}
           >
-            {hint}
+            {fit(hint, 9)}
           </text>
         )}
         {tiny && !bar && (
@@ -400,6 +301,25 @@ export function BranchMap({
             展开开关
           </button>
         </div>
+        {parts.length > 1 && (
+          <select
+            aria-label="查看支路"
+            style={{ maxWidth: 180 }}
+            value={part ? parts.indexOf(part) : -1}
+            onChange={(e) => {
+              const next = parts[Number(e.target.value)];
+              overview(!next);
+              if (next) pick([...next][0]);
+            }}
+          >
+            <option value={-1}>全部支路 · {net.nodes.length} 台</option>
+            {parts.map((p, i) => (
+              <option key={i} value={i}>
+                {i + 1} · {nameOf(net.index.get([...p][0])!)}（{p.size}）
+              </option>
+            ))}
+          </select>
+        )}
         <span className="spacer" />
         <span
           className={faults.size ? "operating simulated" : "operating"}
@@ -408,25 +328,42 @@ export function BranchMap({
           {faults.size ? "模拟中 · " + faults.size + " 处停运" : "设计工况"}
         </span>
         <span className="spacer" />
-        <button title="缩小" onClick={() => scale(Math.max(0.7, zoom - 0.2))}>
+        <button title="缩小" onClick={() => scale(Math.max(0.3, zoom - 0.2))}>
           <Minus />
         </button>
-        <button title="适应窗口" onClick={() => scale(1)}>
+        <button
+          title="适应窗口"
+          onClick={() => {
+            fitWindow(true);
+            scale(1);
+          }}
+        >
           <Maximize2 />
         </button>
-        <button title="放大" onClick={() => scale(Math.min(2.6, zoom + 0.2))}>
+        <button
+          title="放大"
+          onClick={() => {
+            fitWindow(false);
+            scale(Math.min(2.6, zoom + 0.2));
+          }}
+        >
           <Plus />
         </button>
       </div>
       <div className="scroller">
         <svg
           className="map diagram"
-          viewBox={"0 0 1000 " + height}
+          viewBox={"0 0 " + width + " " + height}
           style={{
-            width: full
-              ? zoom * 100 + "%"
-              : "min(" + zoom * 100 + "%, " + (100000 * zoom) / height + "cqh)",
-            minWidth: 720 * zoom,
+            width:
+              full && !fitAll
+                ? zoom * 100 + "%"
+                : "min(" +
+                  zoom * 100 +
+                  "%, " +
+                  (width * 100 * zoom) / height +
+                  "cqh)",
+            minWidth: fitAll ? 0 : Math.max(320, width * 0.76) * zoom,
           }}
         >
           {lines.map(wire)}

@@ -23,7 +23,7 @@ export function prioritize(
   const adjacent = new Map<string, Set<string>>();
   for (const e of net.active)
     for (const [a, b] of arcs(net, e)) {
-      if (tie(a) && b === e.source) continue;
+      if (tie(net.index.get(a)!) && b === e.source) continue;
       if (!adjacent.has(a)) adjacent.set(a, new Set());
       adjacent.get(a)!.add(b);
     }

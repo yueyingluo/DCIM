@@ -34,7 +34,7 @@ class TestGLM(unittest.TestCase):
             with patch.dict(os.environ, DCIM_GLM_ENABLED=flag, SILICONFLOW_API_KEY=key):
                 self.assertFalse(glm.available())
                 with self.assertRaises(HTTPException) as err:
-                    topo_api.inspect_region(topo_api.CORE_KEY, self.task)
+                    topo_api.inspect_region("a" * 20, self.task)
                 self.assertEqual(err.exception.status_code, 403)
         call.assert_not_called()
 
@@ -82,6 +82,6 @@ class TestGLM(unittest.TestCase):
     def test_stale_advice_discarded(self, complete, analyze, changes, project):
         analyze.return_value = self.graph
         with self.assertRaises(HTTPException) as err:
-            topo_api.inspect_region(topo_api.CORE_KEY, self.task)
+            topo_api.inspect_region("a" * 20, self.task)
         self.assertEqual(err.exception.status_code, 409)
         complete.assert_called_once()

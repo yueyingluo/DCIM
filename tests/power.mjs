@@ -2,20 +2,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import {
-  study,
-  audit,
-  run,
-  GRID,
-  GEN,
-  MAIN,
-  BUS,
-  BYPASS,
-  ups,
-  cabinet,
-  feeder,
-  load,
-} from "../frontend/src/power.ts";
+import { study, audit, run, load } from "../frontend/src/power.ts";
+const GRID = "市电1A",
+  GEN = "1GEP-2AH12",
+  MAIN = "主母线 · A",
+  BUS = "UPS 母线 · A",
+  BYPASS = "01AN-03A";
+const ups = (i) => "01UPS-0" + i + "A";
+const cabinet = (i) => "M1-F2-IT01 / RPPA-0" + i + "A";
+const feeder = (i) =>
+  "01AN-" + (i <= 4 ? "12" : "13") + "A-" + (((i - 1) % 4) + 1);
 const html = readFileSync(
   new URL("../demo/DrawingDesk.html", import.meta.url),
   "utf8",
@@ -24,7 +20,14 @@ const payload = JSON.parse(
   html.split("window.__offline=")[1].split(";</script>")[0],
 );
 const g = JSON.parse(
-  gunzipSync(Buffer.from(Object.values(payload.topology)[0], "base64")),
+  gunzipSync(
+    Buffer.from(
+      payload.topology[
+        payload.projects.find((p) => p.name === "project-c.dwg").key
+      ],
+      "base64",
+    ),
+  ),
 );
 const net = {
   ...g,

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { regions } from "./branchLayout";
+import { useState, useMemo } from "react";
 import {
   Pencil,
   FileSearch,
@@ -14,8 +15,7 @@ import {
   tie,
   type Route,
   load,
-  GRID,
-  cabinet,
+  source as isSource,
 } from "./power";
 import {
   nameOf,
@@ -80,6 +80,16 @@ export function Inspector({
   const label = (k: string) => brief(net.index.get(k)!);
   const state = normal(n, strict);
   const faults = Array.from(result.faults);
+  const endpoint =
+    isSource(n) &&
+    net.nodes.find(
+      (x) =>
+        load(x) && result.now.paths.get(x.id)?.some((r) => r.path[0] === id),
+    );
+  const part = useMemo(() => regions(net).find((p) => p.has(id)), [net, id]);
+  const presets = ["市电", "变压器", "UPS"]
+    .map((kind) => net.nodes.find((x) => x.kind === kind && part?.has(x.id)))
+    .filter((x): x is Device => !!x);
   const total = net.nodes.filter(
     (a) => (all || load(a)) && result.base.paths.has(a.id),
   ).length;
@@ -107,7 +117,7 @@ export function Inspector({
       <div className="chipList">
         {list.map((k) => (
           <button key={k} onClick={() => select(k)}>
-            {label(k).replace(/^M1-F2-IT01 \/ /, "")}
+            {label(k).split(" / ").at(-1)}
             {result.batteryOnly.includes(k) ? " · 仅电池" : ""}
           </button>
         ))}
@@ -185,7 +195,9 @@ export function Inspector({
             <ChevronRight />
           </button>
         ))}
-        {tie(id) && <p>母联对侧在本次范围外，不把它当作供电来源。</p>}
+        {tie(n) && around.length < 2 && (
+          <p>母联对侧在本次范围外，不把它当作供电来源。</p>
+        )}
         {analysis && (
           <div className="scenario">
             <div className="sideRow">
@@ -211,22 +223,25 @@ export function Inspector({
             )}
             {!faults.length && (
               <div className="presets">
-                {[GRID, "1TR-01A", "01UPS-01A"].map(
-                  (k) =>
-                    net.index.has(k) &&
-                    !faults.includes(k) && (
-                      <button key={k} onClick={() => toggle(k)}>
-                        {k === GRID
-                          ? "市电中断"
-                          : k === "1TR-01A"
-                            ? "变压器故障"
-                            : "UPS 01 故障"}
-                      </button>
-                    ),
-                )}
+                {presets.map((x) => (
+                  <button
+                    key={x.id}
+                    title={nameOf(x)}
+                    onClick={() => toggle(x.id)}
+                  >
+                    {x.kind === "市电"
+                      ? "市电中断"
+                      : x.kind === "UPS"
+                        ? "UPS " +
+                          (nameOf(x).match(/UPS[- ]?(\d+)/i)?.[1] ||
+                            nameOf(x)) +
+                          " 故障"
+                        : "变压器故障"}
+                  </button>
+                ))}
               </div>
             )}
-            {faults.includes(GRID) && (
+            {faults.some((k) => net.index.get(k)?.kind === "市电") && (
               <label>
                 <input
                   type="checkbox"
@@ -234,7 +249,7 @@ export function Inspector({
                   checked={transfer}
                   onChange={(e) => auto(e.target.checked)}
                 />
-                切换至柴发（按 #16 工况）
+                切换至柴发（按运行规则）
               </label>
             )}
             {transfer && (
@@ -297,9 +312,9 @@ export function Inspector({
             完全停电 · 模拟前有 {before.length} 条有效路径
           </p>
         )}
-        {!analysis && id === GRID && net.index.has(cabinet(1)) && (
-          <button className="inline" onClick={() => select(cabinet(1))}>
-            从 RPPA-01A 回看整条路径 <ChevronRight />
+        {!analysis && endpoint && (
+          <button className="inline" onClick={() => select(endpoint.id)}>
+            从 {label(endpoint.id)} 回看整条路径 <ChevronRight />
           </button>
         )}
         <div className="traceBox">

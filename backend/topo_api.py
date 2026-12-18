@@ -7,7 +7,7 @@ from functools import lru_cache
 import json
 from . import glm
 from .store import DATA, lock, load, encode
-from .topology import analyze, analyze_core, CORE_KEY
+from .topology import analyze, analyze_core
 
 router = APIRouter(prefix="/api/topology")
 
@@ -181,20 +181,26 @@ def update_changes(key: str, d: Changes):
         return d
 
 
+@lru_cache(maxsize=4)
+def scoped(key, revision):
+    meta = project(key)
+    if meta["revision"] != revision:
+        raise HTTPException(409, "图纸已更新，请刷新")
+    return analyze_core(meta)
+
+
 @router.get("/{key}/core")
 def core(key: str):
-    if key != CORE_KEY:
-        raise HTTPException(404, "核心系统演示仅适用于项目 C")
     with lock:
         meta = project(key)
-        data = analyze_core(meta)
+        data = scoped(key, meta["revision"])
         edits = changes(key)
         return {**data, "decisions": edits["actions"], "changes": edits, "glmReady": glm.available()}
 
 
 @router.post("/{key}/inspect", response_model=glm.Advice)
 def inspect_region(key: str, task: glm.Inspection):
-    if key != CORE_KEY or not glm.available():
+    if not glm.available():
         raise HTTPException(403, "GLM 辅助识别未启用")
 
     def current():
@@ -204,7 +210,7 @@ def inspect_region(key: str, task: glm.Inspection):
         return meta
 
     with lock:
-        graph = analyze_core(current())
+        graph = scoped(key, current()["revision"])
     # The provider can take tens of seconds. Do not block local work.
     advice = glm.inspect(task, graph)
     with lock:

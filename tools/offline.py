@@ -3,7 +3,7 @@
 import base64, gzip, json, re, sys
 from pathlib import Path
 from backend.store import DATA, ROOT, load, encode
-from backend.topology import analyze_core, CORE_KEY
+from backend.topology import analyze_core
 
 dist = ROOT / "frontend/dist"
 html = (dist / "index.html").read_text(encoding="utf8")
@@ -42,7 +42,7 @@ def compact_geometry(key):
 payload = dict(
     topology={
         p["key"]: base64.b64encode(gzip.compress(encode(analyze_core(p)), mtime=0)).decode()
-        for p in samples if p["key"] == CORE_KEY
+        for p in samples
     },
     projects=samples,
     data={s["key"]: compact_geometry(s["key"]) for s in samples},

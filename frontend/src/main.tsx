@@ -402,10 +402,6 @@ function App() {
               : { ...s, approved: !s.approved },
           )
         }
-        switchCore={() => {
-          const x = list.find((x) => x.key === CORE);
-          if (x) open(x);
-        }}
         go={setModule}
         entry={entry}
         key={p.key}
@@ -760,19 +756,16 @@ function App() {
                 )}
               </section>
             </div>
-            {!editing && p.key === CORE && (
+            {!editing && (!offline || !!offline.topology[p.key]) && (
               <button
                 className="launch"
                 onClick={() => {
                   setWide(false);
-                  enter([16, 21, 22, 87, 98].includes(s.seq) ? s.id : "");
+                  enter(s.id);
                   setModule(1);
                 }}
               >
-                {[16, 21, 22, 87, 98].includes(s.seq)
-                  ? "查看供电拓扑"
-                  : "打开供电拓扑"}{" "}
-                <ArrowUpRight />
+                查看供电拓扑 <ArrowUpRight />
               </button>
             )}
             <div className="actions">

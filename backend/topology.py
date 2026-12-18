@@ -216,6 +216,15 @@ def high(g, pg, states):
             电压="10kV",
             正常状态=state and state[0],
         )
+        # This adapter knows the column order of this operating table.
+        # Expose permission only for a documented break-before-make row.
+        if use == "柴发电源进线" and states and pg.sheet["number"].endswith(("-SH-01", "-SH-02")):
+            for mode in g.modes:
+                row = mode["states"] if side == "A" else mode["states"][::-1]
+                if row[:3] == ["分闸", "合闸", "分闸"] and mode["label"].endswith("失电"):
+                    g.nodes[ident]["attrs"]["失电切换"] = "允许"
+                    g.nodes[ident]["refs"].append(mode["refs"][0])
+                    break
         if use == "馈线":
             tx = near(pg.find(r"\dTR-\d+[AB]"), cabinet, 2000)
             cap = near(pg.find("2500kVA.*"), cabinet, 1800, 1000)
@@ -676,30 +685,28 @@ def build(meta, items, *, stop_at_cabinet=False):
         if graph.nodes
         else layouts(graph, eligible, items)
     )
-    if not graph.nodes:
-        texts = [e for e in items if len(e) > 3]
-        for s in eligible:
-            l, t, r, b = s["bounds"]
-            for handle, h, (x, y), n, *_ in texts:
-                if not (l <= x <= r and t <= y <= b):
-                    continue
-                for pattern, kind in [
-                    (r".*?-TX-\d+|\d[A-Z]?-TR-\d+", "变压器"),
-                    (r".*?-UPS\d+|UPS\s*\d+KVA", "UPS"),
-                    (r"市电电源.*", "市电"),
-                    (r"(?:A|M|V)?C[CB]B?\s*\d*", "断路器"),
-                    (r"ATS", "双电源切换"),
-                    (r"FU\d+", "熔断器"),
-                    (r"整流器", "整流器"),
-                ]:
-                    if re.fullmatch(pattern, n, re.I):
-                        graph.node(
-                            n + " · " + handle + "-" + str(round(x)),
-                            kind,
-                            Mark(s, x, y, n, handle),
-                            识别="标注候选",
-                        )
-                        break
+    from .wiring import recover
+
+    # Apply the geometry adapter per uncovered sheet. In a mixed project
+    # require wire evidence before importing extra labels from schedules.
+    specialized = bool(graph.nodes)
+    for sheet in eligible:
+        if sheet["id"] in used:
+            continue
+        extra = Graph()
+        if not recover(extra, sheet, items):
+            continue
+        if specialized:
+            # Mixed layouts need an independently anchored source and load.
+            extra.edges = [e for e in extra.edges if e["status"] == "inferred"]
+            connected = {e[k] for e in extra.edges for k in ("source", "target")}
+            extra.nodes = {k: n for k, n in extra.nodes.items() if k in connected}
+            if not any(n["kind"] in ("末端负载", "列头柜") for n in extra.nodes.values()):
+                continue
+        if extra.nodes:
+            graph.nodes.update(extra.nodes)
+            graph.edges.extend(extra.edges)
+            used.append(sheet["id"])
     return dict(
         project=meta["key"],
         nodes=list(graph.nodes.values()),
@@ -725,6 +732,12 @@ CORE_SHEETS = {"SH-01", "SL-01", "SL-02", "SC-03", "SP-06"}
 
 
 def analyze_core(meta):
+    if meta["key"] != CORE_KEY:
+        return analyze(meta)
+    return sample_branch(meta)
+
+
+def sample_branch(meta):
     subset = [
         s
         for s in meta["sheets"]

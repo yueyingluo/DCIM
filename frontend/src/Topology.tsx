@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState, useMemo } from "react";
 import { Download, Search, X, Files, ArrowRight } from "lucide-react";
-import { download, type Sheet, type Project } from "./model";
+import { offline, download, type Sheet, type Project } from "./model";
 import type { Drawing } from "./render";
 import {
   initial,
@@ -19,7 +19,7 @@ import { Assistant, type Capture } from "./Assistant";
 import { Source } from "./Source";
 import { Inspector } from "./Inspector";
 import { Review } from "./Review";
-import { audit, study, GRID, cabinet, normal } from "./power";
+import { audit, study, interlocks, load, normal } from "./power";
 import { derive, prioritize, type LocalRule } from "./reviewModel";
 import { RulePreview } from "./ReviewTools";
 import "./topology.css";
@@ -48,7 +48,6 @@ interface Props {
   drawing?: Drawing;
   open: (s: Sheet) => void;
   reviewSheet: (s: Sheet) => void;
-  switchCore: () => void;
 }
 export function Topology({
   report,
@@ -59,7 +58,6 @@ export function Topology({
   drawing,
   open,
   reviewSheet,
-  switchCore,
 }: Props) {
   const [g, set] = useState(empty),
     [c, update] = useState(clean),
@@ -80,12 +78,13 @@ export function Topology({
   const [section, choose] = useState(p.key === CORE ? 5 : 0);
   const [rule, preview] = useState<LocalRule>();
   const [seed, suggest] = useState("");
-  const core = p.key === CORE;
+  const core = !offline || !!offline.topology[p.key];
+  const opened = module !== 0;
   const leftCapture = useRef<Capture | null>(null),
     rightCapture = useRef<Capture | null>(null);
   useEffect(() => {
     let live = true;
-    if (core)
+    if (core && opened)
       graph(p)
         .then((data) => {
           if (live) {
@@ -94,8 +93,8 @@ export function Topology({
             const valid = new Set(data.nodes.map((n) => n.id));
             simulate((old) => new Set([...old].filter((id) => valid.has(id))));
             fail(
-              data.sheets.length !== 5 || !data.nodes.length
-                ? "核心图纸不完整，请检查分类与排除状态。"
+              (p.key === CORE && data.sheets.length !== 5) || !data.nodes.length
+                ? "请检查配电系统图分类、范围和设备标注。"
                 : "",
             );
           }
@@ -109,7 +108,7 @@ export function Topology({
     return () => {
       live = false;
     };
-  }, [p]);
+  }, [p, opened, core]);
   useEffect(() => {
     if (module === 0) {
       suggest("");
@@ -127,9 +126,8 @@ export function Topology({
     if (entry) select("");
   }, [entry]);
   const net = useMemo(() => resolve(g, c), [g, c]);
-  const canTransfer = g.modes.some(
-    (m) => m.states.join() === "分闸,合闸,分闸,分闸,合闸",
-  );
+  const groups = useMemo(() => interlocks(net), [net]);
+  const canTransfer = groups.some((x) => x.allowed && faults.has(x.grid));
   const result = useMemo(
     () =>
       study(
@@ -146,16 +144,16 @@ export function Topology({
     [net, result.base, issues],
   );
   const sheets = p.sheets.filter((s) => g.sheets.includes(s.id));
-  const seq = sheets.find((s) => s.id === entry)?.seq || 98;
-  const initialId =
-    (
-      {
-        16: GRID,
-        21: "1TR-01A",
-        22: "01UPS-02A",
-        87: "CB-01UPS-01A / 总开关",
-      } as Record<number, string>
-    )[seq] || cabinet(1);
+  const local = entry
+    ? net.nodes.filter((n) => n.refs.some((r) => r.sheet === entry))
+    : [];
+  const pool = local.length ? local : net.nodes;
+  const first =
+    pool.find((n) => load(n) && result.base.paths.has(n.id)) ||
+    pool.find((n) => n.kind === "市电") ||
+    pool.find((n) => n.kind === "UPS") ||
+    pool[0];
+  const initialId = first?.id;
   const n = net.index.get(id) || net.index.get(initialId) || net.nodes[0];
   if (module === 0) return null;
   function createRule(key: string) {
@@ -219,7 +217,7 @@ export function Topology({
     const next = new Set(faults);
     if (next.has(k)) next.delete(k);
     else next.add(k);
-    if (!next.has(GRID)) auto(false);
+    if (!groups.some((x) => x.allowed && next.has(x.grid))) auto(false);
     focus(-1);
     simulate(next);
   }
@@ -263,7 +261,7 @@ export function Topology({
   );
   const released = sheets.filter((s) => s.approved).length;
   const snapshot = () =>
-    download("C-1A.json", {
+    download(p.name + "-topology.json", {
       project: p.name,
       revision: p.revision,
       sheets,
@@ -370,27 +368,26 @@ export function Topology({
         />
       ) : !core || problem || !n ? (
         <div className="clear">
-          {!core ? (
-            <button className="primary" onClick={switchCore}>
-              切换到项目 C · 5 张核心系统图 <ArrowRight />
-            </button>
-          ) : problem ? (
+          {!core || problem ? (
             <button onClick={() => go(0)}>返回图纸整理</button>
           ) : (
-            "正在读取核心图纸…"
+            "正在解析供电拓扑…"
           )}
         </div>
       ) : (
         <>
           <div className="workbar">
-            <strong>1A 供电系统</strong>
+            <strong>{p.key === CORE ? "1A 供电系统" : "供电系统"}</strong>
             <button
               onClick={() =>
                 locate(n.refs.find((r) => r.sheet === entry) || n.refs[0])
               }
             >
-              <Files />5 张原图 ·{" "}
-              {released === 5 ? "已放行" : "预览 " + released + "/5 已放行"}
+              <Files />
+              {sheets.length} 张原图 ·{" "}
+              {released === sheets.length
+                ? "已放行"
+                : "预览 " + released + "/" + sheets.length + " 已放行"}
             </button>
             <div
               className="finder"
