@@ -2,6 +2,8 @@
 
 本地单用户原型，支持 DWG / DXF 导入、模型空间拆分、分类、目录对账、缩放、补图、改框和人工放行。原始图纸在 samples 中。从 GitHub 克隆后，请运行启动脚本生成 data 和 frontend/dist。单独提供的演示压缩包已包含这两个目录。
 
+**产品需求与设计复盘**　[在线阅读](docs/DCIM-PRD.md) · [三页 PDF](docs/DCIM-PRD.pdf)
+
 ## 免安装离线体验
 
 **[下载 DrawingDesk.html（约 6 MB）](https://github.com/yueyingluo/DCIM/raw/refs/heads/dev/demo/DrawingDesk.html)** · [在仓库中查看文件](demo/DrawingDesk.html)
